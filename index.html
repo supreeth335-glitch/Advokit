@@ -4,8 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#0f172a" />
-  <title>NyayaSetu — Indian Legal Literacy, Court & FIR Assistant</title>
+  <title>NyayaSetu — Indian Legal, Deed, Land, Court & EC Assistant</title>
   <link id="pwa-manifest" rel="manifest" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.0/mammoth.browser.min.js"></script>
+  <script type="module">
+    import * as pdfjsLib from "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.5.136/build/pdf.min.mjs";
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.5.136/build/pdf.worker.min.mjs";
+    window.pdfjsLib = pdfjsLib;
+  </script>
   <style>
     :root {
       --bg: #f4f7fb;
@@ -17,7 +23,6 @@
       --primary-dark: #1e3a8a;
       --primary-light: #eff6ff;
       --accent: #f97316;
-      --accent-light: #fff7ed;
       --success: #059669;
       --success-light: #ecfdf5;
       --warning: #d97706;
@@ -46,7 +51,7 @@
       box-shadow: 0 4px 20px rgba(15, 23, 42, 0.25);
     }
     .topbar-inner {
-      max-width: 1120px;
+      max-width: 1160px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -54,326 +59,105 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+      width: 42px; height: 42px; border-radius: 12px;
       background: linear-gradient(135deg, #f97316, #fbbf24);
-      display: grid;
-      place-items: center;
-      font-size: 22px;
-      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+      display: grid; place-items: center; font-size: 22px;
     }
-    .brand h1 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand h1 { font-size: 1.25rem; font-weight: 800; }
     .brand p { font-size: 0.78rem; color: #cbd5e1; }
     .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn {
       border: 1px solid rgba(255,255,255,0.22);
       background: rgba(255,255,255,0.12);
-      color: #fff;
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: 0.2s;
+      color: #fff; padding: 8px 14px; border-radius: 999px;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px;
     }
-    .pill-btn:hover { background: rgba(255,255,255,0.22); }
-    .pill-btn.accent {
-      background: linear-gradient(135deg, #f97316, #ea580c);
-      border-color: transparent;
-      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.35);
-    }
-    .container { max-width: 1120px; margin: 0 auto; padding: 20px 16px; }
+    .pill-btn.accent { background: linear-gradient(135deg, #f97316, #ea580c); border-color: transparent; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 20px 16px; }
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 22px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px;
     }
-    .onboarding-banner {
-      background: linear-gradient(135deg, #eff6ff 0%, #fff7ed 100%);
-      border: 2px solid #bfdbfe;
-    }
-    .lang-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
-      gap: 8px;
-      margin: 14px 0;
-    }
+    .onboarding-banner { background: linear-gradient(135deg, #eff6ff 0%, #fff7ed 100%); border: 2px solid #bfdbfe; }
+    .lang-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 12px 0; }
     .lang-chip {
-      border: 1.5px solid var(--border);
-      background: #fff;
-      border-radius: 12px;
-      padding: 9px 10px;
-      text-align: center;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.85rem;
-      transition: 0.18s;
+      border: 1.5px solid var(--border); background: #fff; border-radius: 12px;
+      padding: 8px 10px; text-align: center; cursor: pointer; font-weight: 600; font-size: 0.84rem;
     }
-    .lang-chip.active {
-      border-color: var(--primary);
-      background: var(--primary);
-      color: #fff;
-      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
-    }
+    .lang-chip.active { border-color: var(--primary); background: var(--primary); color: #fff; }
     .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      background: #e2e8f0;
-      padding: 6px;
-      border-radius: 16px;
-      margin-bottom: 20px;
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+      background: #e2e8f0; padding: 6px; border-radius: 16px; margin-bottom: 20px;
     }
+    @media (max-width: 860px) { .nav-tabs { grid-template-columns: repeat(2, 1fr); } }
     .nav-tab {
-      border: none;
-      background: transparent;
-      padding: 12px 10px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: var(--ink-muted);
-      cursor: pointer;
-      transition: 0.2s;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+      border: none; background: transparent; padding: 11px 10px; border-radius: 12px;
+      font-weight: 700; font-size: 0.84rem; color: var(--ink-muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .nav-tab.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
-    }
+    .nav-tab.active { background: #fff; color: var(--primary); box-shadow: 0 3px 10px rgba(15,23,42,0.08); }
     .section-view { display: none; }
     .section-view.active { display: block; }
-    label.field-label {
-      display: block;
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 6px;
-      color: var(--ink);
-    }
+    label.field-label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
     textarea, input[type="text"], input[type="number"], input[type="date"], select {
-      width: 100%;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 0.96rem;
-      font-family: inherit;
-      background: #fff;
-      color: var(--ink);
-      transition: 0.18s;
+      width: 100%; border: 1.5px solid #cbd5e1; border-radius: 12px;
+      padding: 11px 13px; font-size: 0.94rem; font-family: inherit; background: #fff; color: var(--ink);
     }
     textarea:focus, input:focus, select:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+      outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,0.14);
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-    .voice-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      margin: 12px 0;
-    }
     .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 12px 18px;
-      font-weight: 700;
-      font-size: 0.94rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: 0.2s;
+      border: none; border-radius: 12px; padding: 11px 16px; font-weight: 700; font-size: 0.92rem;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
     }
-    .btn-primary {
-      background: linear-gradient(135deg, #1d4ed8, #1e40af);
-      color: #fff;
-      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
-    }
-    .btn-primary:hover { transform: translateY(-1px); }
-    .btn-voice {
-      background: linear-gradient(135deg, #dc2626, #ea580c);
-      color: #fff;
-    }
-    .btn-voice.listening {
-      animation: pulse 1.2s infinite;
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
-      70% { box-shadow: 0 0 0 12px rgba(220, 38, 38, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
-    }
-    .btn-soft {
-      background: var(--primary-light);
-      color: var(--primary);
-      border: 1px solid #bfdbfe;
-    }
-    .sample-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      color: #334155;
-    }
-    .chip:hover { background: #e2e8f0; }
-    .role-pill-row { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-    .role-btn {
-      flex: 1;
-      min-width: 180px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: #fff;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-    }
-    .role-btn.active {
-      border-color: var(--primary);
-      background: var(--primary-light);
-      color: var(--primary-dark);
-    }
-    .evidence-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 8px;
-      margin: 12px 0;
-    }
-    .ev-check {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .gauge-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: var(--surface-soft);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-      text-align: center;
-    }
+    .btn-primary { background: linear-gradient(135deg, #1d4ed8, #1e40af); color: #fff; }
+    .btn-voice { background: linear-gradient(135deg, #dc2626, #ea580c); color: #fff; }
+    .btn-soft { background: var(--primary-light); color: var(--primary); border: 1px solid #bfdbfe; }
     .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 800; text-transform: uppercase;
     }
     .badge-green { background: var(--success-light); color: var(--success); }
     .badge-amber { background: var(--warning-light); color: var(--warning); }
     .badge-red { background: var(--danger-light); color: var(--danger); }
     .badge-blue { background: var(--primary-light); color: var(--primary); }
-    .cost-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.9rem;
+    .sample-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px;
+      padding: 5px 11px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
     }
-    .cost-table td, .cost-table th {
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
+    .draft-box {
+      background: #0f172a; color: #e2e8f0; border-radius: 14px; padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem; white-space: pre-wrap; max-height: 360px; overflow-y: auto; margin-top: 12px;
     }
-    .cost-table td:last-child, .cost-table th:last-child {
-      text-align: right;
-      font-weight: 700;
+    .cost-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
+    .cost-table td, .cost-table th { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    .cost-table td:last-child, .cost-table th:last-child { text-align: right; font-weight: 700; }
+    .gauge-wrap {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center;
     }
-    .advocate-card {
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      background: #fff;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .step-list { list-style: none; counter-reset: step; }
-    .step-list li {
-      counter-increment: step;
-      position: relative;
-      padding-left: 36px;
-      margin-bottom: 12px;
-      font-size: 0.93rem;
-    }
-    .step-list li::before {
-      content: counter(step);
-      position: absolute;
-      left: 0;
-      top: 1px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--primary);
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
+    .privacy-pill {
+      background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46;
+      padding: 8px 12px; border-radius: 10px; font-size: 0.82rem; font-weight: 700; margin-bottom: 12px;
     }
     .disclaimer-box {
-      background: #fffbeb;
-      border: 1.5px solid #fcd34d;
-      border-radius: 16px;
-      padding: 16px 18px;
-      font-size: 0.86rem;
-      color: #78350f;
-      margin-top: 24px;
+      background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 16px;
+      padding: 16px 18px; font-size: 0.88rem; color: #78350f; margin-top: 24px;
     }
     .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      z-index: 60;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+      z-index: 60; align-items: center; justify-content: center; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
-    .modal-card {
-      background: #fff;
-      border-radius: 18px;
-      max-width: 480px;
-      width: 100%;
-      padding: 22px;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.3);
-    }
+    .modal-card { background: #fff; border-radius: 18px; max-width: 460px; width: 100%; padding: 22px; }
   </style>
 </head>
 <body>
@@ -383,148 +167,208 @@
     <div class="brand">
       <div class="brand-icon">⚖️</div>
       <div>
-        <h1>NyayaSetu <span style="font-size:0.72rem;background:#f97316;padding:2px 8px;border-radius:999px;vertical-align:middle;">INDIA</span></h1>
-        <p id="ui-subtitle">Plain-Language Court, FIR & Legal Probability Helper</p>
+        <h1>NyayaSetu <span style="font-size:0.72rem;background:#f97316;padding:2px 8px;border-radius:999px;">INDIA</span></h1>
+        <p id="ui-subtitle">Plain-Language Legal, Land, Deed, Court & EC Assistant</p>
       </div>
     </div>
     <div class="top-actions">
       <button class="pill-btn" onclick="document.getElementById('lang-card').scrollIntoView({behavior:'smooth'})">🌐 <span id="current-lang-badge">English</span></button>
-      <button class="pill-btn accent" onclick="openInstallModal()">📲 <span id="ui-install-btn">Install App</span></button>
+      <button class="pill-btn accent" onclick="openInstallModal()">📲 Install App</button>
     </div>
   </div>
 </header>
 
 <div class="container">
+  <div class="privacy-pill">🔒 Zero Data Storage: Nothing you type, speak, or upload is stored on any server. Everything runs locally inside your browser.</div>
 
-  <!-- STEP 0: FIRST-SCREEN LANGUAGE & VOICE AUTO-DETECT -->
+  <!-- LANGUAGE & VOICE AUTO-DETECT -->
   <div class="card onboarding-banner" id="lang-card">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
       <div>
-        <span class="badge badge-blue">Step 1 • Choose Language or Speak Directly</span>
-        <h2 style="font-size:1.15rem;margin-top:4px;" id="ui-lang-heading">Select Your Preferred Indian Language (or Speak & Auto-Detect)</h2>
+        <span class="badge badge-blue">Language & Voice Auto-Detect</span>
+        <h2 style="font-size:1.12rem;margin-top:4px;">Select Your Indian Language or Speak Your Facts Directly</h2>
       </div>
-      <span id="detected-lang-status" style="font-size:0.82rem;font-weight:700;color:#1d4ed8;">Auto-Detection Ready</span>
+      <span id="detected-lang-status" style="font-size:0.82rem;font-weight:700;color:#1d4ed8;">Auto-Detect Ready</span>
     </div>
-
     <div class="lang-grid" id="lang-grid"></div>
-
-    <div class="voice-bar">
-      <button class="btn btn-voice" id="mic-btn" onclick="toggleVoiceCapture()">🎙️ <span id="ui-mic-label">Speak Your Problem (Auto-Detect Language)</span></button>
-      <button class="btn btn-soft" onclick="simulateVoiceDemo()">▶️ Try Sample Voice Brief</button>
-      <span id="voice-status" style="font-size:0.84rem;color:#475569;">Supports Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Gujarati, Malayalam, Punjabi & English</span>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px;">
+      <button class="btn btn-voice" id="mic-btn" onclick="toggleVoiceCapture()">🎙️ Speak Your Facts (Auto-Detect)</button>
+      <span id="voice-status" style="font-size:0.83rem;color:#475569;">Supports Hindi, Kannada, Tamil, Telugu, Marathi, Bengali, Gujarati, Malayalam, Punjabi & English</span>
     </div>
   </div>
 
-  <!-- NAVIGATION TABS -->
+  <!-- 5 MAIN TABS -->
   <div class="nav-tabs">
-    <button class="nav-tab active" onclick="switchTab('analyzer', this)">🔍 <span>1. Problem & Win Ratio</span></button>
-    <button class="nav-tab" onclick="switchTab('jurisdiction', this)">📍 <span>2. Station, Court & Lawyers</span></button>
-    <button class="nav-tab" onclick="switchTab('ecourts', this)">🏛️ <span>3. eCourts, FIR & Alerts</span></button>
+    <button class="nav-tab active" onclick="switchTab('case-guide', this)">⚖️ 1. Case & Clarity</button>
+    <button class="nav-tab" onclick="switchTab('deeds-cost', this)">📝 2. Deeds & Transfer Cost</button>
+    <button class="nav-tab" onclick="switchTab('land-jurisdiction', this)">🗺️ 3. Tahsildar, Panchayat & Land</button>
+    <button class="nav-tab" onclick="switchTab('doc-verify', this)">🔎 4. File Upload & EC Guide</button>
+    <button class="nav-tab" onclick="switchTab('ecourts-fir', this)">🏛️ 5. eCourts, FIR & Alerts</button>
   </div>
 
-  <!-- MODULE 1: DESCRIPTION-FIRST PROBLEM ANALYZER -->
-  <section id="tab-analyzer" class="section-view active">
+  <!-- TAB 1: INSTANT CASE ANALYSIS + CLARITY QUESTIONS + WIN PROBABILITY & LITIGATION COST -->
+  <section id="tab-case-guide" class="section-view active">
     <div class="card">
-      <h2 style="font-size:1.18rem;margin-bottom:4px;">Describe What Happened in Your Own Words</h2>
-      <p style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:14px;">No legal jargon needed. NyayaSetu automatically identifies the law, checks whether the forum is legally maintainable, calculates a realistic success ratio, and estimates state-wise court & lawyer costs.</p>
+      <h2 style="font-size:1.18rem;margin-bottom:4px;">Enter Brief Facts — Instant Legal Provision, Right vs. Wrong & Clarity Check</h2>
+      <p style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:12px;">Type or speak what happened in plain words. NyayaSetu identifies the governing law, explains what is right and wrong, tells you whether you have a case, asks follow-up questions if facts need clarity, and estimates realistic success probability and litigation costs.</p>
 
-      <div class="role-pill-row">
-        <button class="role-btn active" id="role-complainant" onclick="setRole('complainant')">🛡️ I Am Affected / Complainant<br><span style="font-size:0.76rem;font-weight:500;color:#475569;">Someone wronged me, owes money, or cheated me</span></button>
-        <button class="role-btn" id="role-accused" onclick="setRole('accused')">⚖️ I Received Notice / Accused<br><span style="font-size:0.76rem;font-weight:500;color:#475569;">Police complaint, summons, or legal notice against me</span></button>
-      </div>
-
-      <label class="field-label" for="problem-desc">Brief Facts of Your Situation</label>
-      <textarea id="problem-desc" rows="4" placeholder="Example: I worked as a team lead in a Bengaluru IT company for 3 years. They terminated me without notice and held back ₹2,40,000 of my final salary and bonus..."></textarea>
+      <label class="field-label" for="brief-facts">Brief Facts of Your Situation</label>
+      <textarea id="brief-facts" rows="4" oninput="liveAnalyzeFacts()" placeholder="Example: I paid ₹4,50,000 advance for a plot in Nagasandra, seller has not given clear RTC or EC and is avoiding calls..."></textarea>
 
       <div class="sample-chips">
-        <span style="font-size:0.76rem;font-weight:700;color:#64748b;align-self:center;">Quick Test Cases:</span>
-        <button class="chip" onclick="loadSample('labour_mgr')">IT Team Lead Salary Withheld</button>
-        <button class="chip" onclick="loadSample('labour_worker')">Factory Worker Unpaid Wages</button>
-        <button class="chip" onclick="loadSample('cheque')">Cheque Bounce ₹3.5L</button>
-        <button class="chip" onclick="loadSample('cyber')">UPI / Cyber Fraud ₹85k</button>
-        <button class="chip" onclick="loadSample('property')">Landlord Not Returning Deposit</button>
-        <button class="chip" onclick="loadSample('consumer')">Builder Delayed Flat Possession</button>
-        <button class="chip" onclick="loadSample('mact')">Road Accident Injury Claim</button>
-        <button class="chip" onclick="loadSample('family')">Maintenance / Domestic Dispute</button>
-        <button class="chip" onclick="loadSample('criminal')">False FIR / Anticipatory Bail</button>
+        <span style="font-size:0.76rem;font-weight:700;color:#64748b;align-self:center;">Quick Examples:</span>
+        <button class="chip" onclick="setSampleFact('Seller took ₹4.5L advance for land in Nagasandra and refuses registration or refund.', 450000, 'Nagasandra, Bengaluru North, Karnataka')">Land Advance / No Registration</button>
+        <button class="chip" onclick="setSampleFact('I worked as a team lead in Bengaluru and the employer withheld ₹2,40,000 salary and relieving letter.', 240000, 'Whitefield, Bengaluru, Karnataka')">Manager / Team Lead Salary Withheld</button>
+        <button class="chip" onclick="setSampleFact('I worked as a machine operator in Peenya factory and owner withheld ₹95,000 wages.', 95000, 'Peenya, Bengaluru, Karnataka')">Factory Worker Unpaid Wages</button>
+        <button class="chip" onclick="setSampleFact('Cheque of ₹3,50,000 bounced due to insufficient funds 10 days ago.', 350000, 'Andheri West, Mumbai, Maharashtra')">Cheque Bounce</button>
+        <button class="chip" onclick="setSampleFact('Fraudsters debited ₹85,000 from my UPI account yesterday.', 85000, 'Indiranagar, Bengaluru, Karnataka')">UPI / Cyber Fraud</button>
+        <button class="chip" onclick="setSampleFact('Someone filed a false cheating police complaint against me over a property boundary dispute.', 0, 'Nagasandra, Bengaluru North, Karnataka')">False FIR / Boundary Dispute</button>
       </div>
 
-      <div class="grid-2" style="margin-top:16px;">
+      <div class="grid-2" style="margin-top:14px;">
         <div>
-          <label class="field-label" for="incident-area">Area / Locality & City Where Incident Happened</label>
-          <input type="text" id="incident-area" value="Peenya, Bengaluru, Karnataka" oninput="syncLocality(this.value)" placeholder="e.g., Peenya, Bengaluru or Andheri, Mumbai" />
+          <label class="field-label" for="case-area">Incident / Property Area</label>
+          <input type="text" id="case-area" value="Nagasandra, Bengaluru North, Karnataka" oninput="syncAllAreas(this.value); liveAnalyzeFacts();" />
         </div>
         <div>
-          <label class="field-label" for="claim-amount">Disputed / Claim Amount in ₹ (Enter 0 if non-monetary)</label>
-          <input type="number" id="claim-amount" value="240000" min="0" step="1000" />
+          <label class="field-label" for="case-amount">Disputed / Claim Amount in ₹ (0 if non-monetary)</label>
+          <input type="number" id="case-amount" value="450000" min="0" step="1000" oninput="liveAnalyzeFacts()" />
         </div>
       </div>
 
-      <label class="field-label" style="margin-top:14px;">Tick What Proof / Documents You Have (Adjusts Realistic Win Probability)</label>
-      <div class="evidence-grid">
-        <label class="ev-check"><input type="checkbox" id="ev-contract" checked /> Written Agreement / Offer Letter / Invoice</label>
-        <label class="ev-check"><input type="checkbox" id="ev-bank" checked /> Bank Statement / UPI / Salary Slip Proof</label>
-        <label class="ev-check"><input type="checkbox" id="ev-notice" /> Legal Notice / Written Complaint Sent</label>
-        <label class="ev-check"><input type="checkbox" id="ev-chats" checked /> WhatsApp / Email Admissions</label>
-        <label class="ev-check"><input type="checkbox" id="ev-witness" /> Independent Witness / CCTV / FIR Copy</label>
-        <label class="ev-check"><input type="checkbox" id="ev-timely" checked /> Within Statutory Time Limit (Limitation)</label>
-      </div>
-
-      <button class="btn btn-primary" style="width:100%;margin-top:10px;font-size:1rem;" onclick="analyzeCase()">⚡ Analyze Legal Position, Realistic Win Ratio & Total Costs</button>
+      <div id="instant-case-output" style="margin-top:16px;"></div>
     </div>
-
-    <!-- DYNAMIC RESULTS PANEL -->
-    <div id="analysis-output"></div>
   </section>
 
-  <!-- MODULE 2: POLICE STATION, COURT COMPLEX & EQUAL-CHANCE ADVOCATE FINDER -->
-  <section id="tab-jurisdiction" class="section-view">
+  <!-- TAB 2: DEED CREATION, DRAFT FORMAT & UPDATED REGISTRATION / TRANSFER COST -->
+  <section id="tab-deeds-cost" class="section-view">
     <div class="card">
-      <h2 style="font-size:1.18rem;margin-bottom:4px;">Jurisdictional Police Station, Court & Equal-Chance Local Advocates</h2>
-      <p style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:14px;">Matches your incident locality to the right police station and court complex, filters out suspected fake listings, and randomly rotates registered local advocates so paid ads don't monopolize results.</p>
+      <h2 style="font-size:1.18rem;margin-bottom:4px;">Deed Creation, Draft Format & Latest Transfer / Registration Cost</h2>
+      <p style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:14px;">Choose the transfer deed type, property/consideration value, and jurisdiction to estimate stamp duty, registration fee, and surcharge/cess, and generate a customizable draft format.</p>
+
+      <div class="grid-3">
+        <div>
+          <label class="field-label" for="deed-type">Deed / Transfer Type</label>
+          <select id="deed-type" onchange="renderDeedAndCost()">
+            <option value="sale">Sale Deed (Absolute Transfer)</option>
+            <option value="gift">Gift Deed (Transfer of Ownership)</option>
+            <option value="release">Release / Relinquishment Deed</option>
+            <option value="lease">Lease / Rental Agreement</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="deed-value">Consideration / Guidance Value (₹)</label>
+          <input type="number" id="deed-value" value="3500000" min="0" step="10000" oninput="renderDeedAndCost()" />
+        </div>
+        <div>
+          <label class="field-label" for="deed-area">Property Locality / Taluk</label>
+          <input type="text" id="deed-area" value="Nagasandra, Bengaluru North, Karnataka" oninput="syncAllAreas(this.value)" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <label class="field-label" for="party-first">First Party (Seller / Donor / Releasor / Lessor)</label>
+          <input type="text" id="party-first" value="Party A (Transferor)" oninput="renderDeedAndCost()" />
+        </div>
+        <div>
+          <label class="field-label" for="party-second">Second Party (Buyer / Donee / Releasee / Lessee)</label>
+          <input type="text" id="party-second" value="Party B (Transferee)" oninput="renderDeedAndCost()" />
+        </div>
+      </div>
+
+      <div id="deed-cost-and-draft" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: JURISDICTION (TAHSILDAR / DC / PANCHAYAT), LOCALITY NOTIFICATIONS & VILLAGE MAPS -->
+  <section id="tab-land-jurisdiction" class="section-view">
+    <div class="card">
+      <h2 style="font-size:1.18rem;margin-bottom:4px;">Jurisdiction, Tahsildar / DC Office, Village Panchayat & Locality Notifications</h2>
+      <p style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:12px;">Enter a village, hobli, or locality (such as <strong>Nagasandra</strong>) to see the Tahsildar / Taluk / Sub-Registrar / DC jurisdiction, Village Panchayat / local body context, land-purchase restriction checks (lake/drain buffers, tank/kharab/government land, PTCL), and official map portals.</p>
 
       <div class="grid-2">
         <div>
-          <label class="field-label">Incident Locality / Area</label>
-          <input type="text" id="loc-search-input" value="Peenya, Bengaluru, Karnataka" oninput="syncLocality(this.value)" />
+          <label class="field-label" for="land-locality-input">Locality / Village / Area</label>
+          <input type="text" id="land-locality-input" value="Nagasandra, Bengaluru North, Karnataka" oninput="syncAllAreas(this.value)" />
         </div>
-        <div style="display:flex;align-items:flex-end;gap:8px;">
-          <button class="btn btn-primary" style="flex:1;" onclick="renderJurisdictionAndLawyers(true)">🔄 Refresh & Shuffle Advocates</button>
+        <div>
+          <label class="field-label" for="land-nature">Nature of Property / Land</label>
+          <select id="land-nature" onchange="renderLandJurisdiction()">
+            <option value="revenue_plot">Revenue / Agricultural / Converted Plot (Survey No.)</option>
+            <option value="site_layout">Residential Site / Layout / Apartment</option>
+            <option value="panchayat_gram">Gram Panchayat / Village Settlement Property</option>
+          </select>
         </div>
       </div>
 
-      <div id="jurisdiction-box" style="margin-top:18px;"></div>
+      <div id="land-jurisdiction-output" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: MULTI-FORMAT FILE UPLOAD (PDF / DOCX / TXT), AUTO-RECOGNIZER, EC GUIDE & ADVOCATES -->
+  <section id="tab-doc-verify" class="section-view">
+    <div class="card">
+      <h2 style="font-size:1.18rem;margin-bottom:4px;">Upload Any File (.pdf, .docx, .txt) — Auto-Recognizes Deeds, Land Records & Court Records</h2>
+      <p style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:12px;">Upload a PDF, Word (<code>.docx</code>), or text file (or paste text below). Processed <strong>100% locally in your browser with zero storage</strong>—automatically detects whether it is a <strong>Sale/Property Deed</strong>, <strong>Land Record (RTC/EC/Mutation)</strong>, or <strong>Court/FIR Record</strong> and provides a lawyer-style verification guide.</p>
+
+      <div style="margin-bottom:12px;">
+        <label class="field-label" for="deed-file-input">Upload Document (.pdf, .docx, .txt — Processed Locally Only)</label>
+        <input type="file" id="deed-file-input" accept=".pdf,.docx,.txt,.md,.csv,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="handleDeedFileUpload(event)" />
+      </div>
+
+      <label class="field-label" for="deed-verify-text">Extracted or Pasted Document Text</label>
+      <textarea id="deed-verify-text" rows="5" placeholder="Upload a PDF/DOCX/TXT file above, or paste Sale Deed clauses, RTC/Pahani, EC extract, FIR, or Court Order text here..."></textarea>
+
+      <button class="btn btn-primary" style="margin-top:10px;" onclick="runLawyerDocumentCheck()">🕵️ Analyze & Verify Document</button>
+
+      <div id="doc-check-output" style="margin-top:16px;"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:1.08rem;margin-bottom:8px;">📘 Complete Guide: How to Check EC (Kaveri 2.0) & Related Property Records</h3>
+      <ul style="padding-left:18px;font-size:0.89rem;line-height:1.7;">
+        <li><strong>Encumbrance Certificate (EC — Kaveri 2.0, <code>kaveri.karnataka.gov.in</code>):</strong> Search for at least <strong>15 to 30 years</strong> (or back to the mother deed). Form 15 lists registered deeds/mortgages; Form 16 is a Nil EC. <strong>Important caution:</strong> A Nil EC does <em>not</em> guarantee clear title—wrong survey/hissa numbers, unregistered agreements, equitable bank mortgages, or pending civil/revenue cases will not appear in an EC.</li>
+        <li><strong>RTC / Pahani & Mutation Register (Bhoomi, <code>landrecords.karnataka.gov.in</code>):</strong> Check current owner name, extent, 'A'/'B' kharab entries, and Mutation Register (MR) history.</li>
+        <li><strong>Survey Sketch & GPS Boundary (Bhoomojini & Dishaank):</strong> Verify survey/hissa boundaries, 11E/phodi records, and distance from lakes/stormwater drains.</li>
+        <li><strong>Revenue Court & Khata/Tax Records:</strong> Check pending revenue disputes (RCCMS) and Gram Panchayat / municipal e-Khata and property tax receipts.</li>
+      </ul>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+        <a class="btn btn-soft" href="https://kaveri.karnataka.gov.in/" target="_blank" rel="noopener">🔗 Kaveri 2.0 (EC & Registration)</a>
+        <a class="btn btn-soft" href="https://landrecords.karnataka.gov.in/" target="_blank" rel="noopener">🔗 Bhoomi (RTC / Pahani)</a>
+        <a class="btn btn-soft" href="https://1acre.in/find-any-survey-number/karnataka" target="_blank" rel="noopener">🗺️ Survey Number Map Lookup</a>
+      </div>
     </div>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
         <div>
-          <h3 style="font-size:1.05rem;">Equal-Chance Local Advocates & Law Chambers</h3>
-          <p style="font-size:0.82rem;color:var(--ink-muted);" id="advocate-filter-note">Shuffled randomly • No paid ranking • Suspected fake/unverified shops excluded</p>
+          <h3 style="font-size:1.08rem;">⚖️ Advocates for Document Verification in the Land's Area</h3>
+          <p style="font-size:0.82rem;color:var(--ink-muted);">Shuffled randomly for equal visibility—paid ads and unverified shops excluded.</p>
         </div>
-        <button class="btn btn-soft" onclick="renderJurisdictionAndLawyers(true)">🎲 Shuffle Order</button>
+        <button class="btn btn-soft" onclick="renderDocAdvocates()">🎲 Shuffle Order</button>
       </div>
-      <div class="grid-3" id="advocate-grid"></div>
+      <div class="grid-3" id="doc-advocates-grid"></div>
     </div>
   </section>
 
-  <!-- MODULE 3: ECOURTS DECODER, ALL-INDIA FIR TRACKER & REMINDERS -->
-  <section id="tab-ecourts" class="section-view">
+  <!-- TAB 5: ECOURTS INPUT DECODER, ALL-INDIA FIR TRACKER & REMINDERS -->
+  <section id="tab-ecourts-fir" class="section-view">
     <div class="card">
-      <h2 style="font-size:1.18rem;margin-bottom:4px;">eCourts Input Decoder & All-India FIR Tracker</h2>
-      <p style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:14px;">Avoid "Record Not Found" errors on eCourts. Enter a party name to generate exact search combinations, check your court establishment, or jump directly to your State Police FIR portal.</p>
+      <h2 style="font-size:1.18rem;margin-bottom:4px;">eCourts Input Decoder, All-India FIR Tracker & Hearing Alerts</h2>
+      <p style="font-size:0.88rem;color:var(--ink-muted);margin-bottom:14px;">Avoid "Record Not Found" errors on eCourts by testing exact party-name prefix variations, checking your 16-digit CNR, or opening your State Police FIR portal.</p>
 
       <div class="grid-3">
         <div>
-          <label class="field-label">Party Name (Petitioner or Respondent)</label>
+          <label class="field-label" for="ecourt-party">Party Name (Petitioner or Respondent)</label>
           <input type="text" id="ecourt-party" value="Supreeth S Hegde" oninput="updateEcourtsHelper()" />
         </div>
         <div>
-          <label class="field-label">Filing Year</label>
+          <label class="field-label" for="ecourt-year">Filing Year</label>
           <input type="number" id="ecourt-year" value="2026" oninput="updateEcourtsHelper()" />
         </div>
         <div>
-          <label class="field-label">16-Digit CNR Number (Optional)</label>
+          <label class="field-label" for="ecourt-cnr">16-Digit CNR Number (Optional)</label>
           <input type="text" id="ecourt-cnr" placeholder="e.g., KABG010012342026" oninput="updateEcourtsHelper()" />
         </div>
       </div>
@@ -534,21 +378,19 @@
 
     <div class="card">
       <h3 style="font-size:1.08rem;margin-bottom:6px;">📅 Auto Hearing Reminder (1-Day Prior + Hearing Morning)</h3>
-      <p style="font-size:0.85rem;color:var(--ink-muted);margin-bottom:12px;">Save your next court date to download a universal calendar alarm (<code>.ics</code>) that alerts you 24 hours before and at 8:00 AM on the hearing date.</p>
       <div class="grid-3">
         <div>
-          <label class="field-label">Case Title / Number</label>
+          <label class="field-label" for="rem-title">Case Title / Number</label>
           <input type="text" id="rem-title" value="OS / CC Hearing — Bengaluru Court" />
         </div>
         <div>
-          <label class="field-label">Next Hearing Date</label>
+          <label class="field-label" for="rem-date">Next Hearing Date</label>
           <input type="date" id="rem-date" />
         </div>
         <div style="display:flex;align-items:flex-end;">
-          <button class="btn btn-primary" style="width:100%;" onclick="downloadHearingICS()">🔔 Save & Download Dual Alarm (.ics)</button>
+          <button class="btn btn-primary" style="width:100%;" onclick="downloadHearingICS()">🔔 Download Dual Alarm (.ics)</button>
         </div>
       </div>
-      <div id="saved-reminders" style="margin-top:12px;"></div>
     </div>
 
     <div class="card">
@@ -557,31 +399,28 @@
     </div>
   </section>
 
-  <!-- MANDATORY NON-LEGAL ADVISOR DISCLAIMER -->
+  <!-- MANDATORY INFORMATION-ONLY DISCLAIMER -->
   <div class="disclaimer-box">
-    <strong>⚠️ Important Legal Disclaimer (Not a Legal Advisor):</strong> NyayaSetu is an automated legal-literacy, cost-estimation, and court-navigation tool—<strong>not a licensed advocate, law firm, or legal advisor</strong>. Probability ratios, forum routing, and fee estimates are indicative approximations based on general Indian statutory principles and do not create an attorney-client relationship. Before filing, signing, or responding to any legal notice, FIR, or court pleading, please consult a qualified advocate enrolled with your State Bar Council via <a id="disclaimer-maps-link" href="https://www.google.com/maps/search/advocates+near+Peenya+Bengaluru" target="_blank" rel="noopener" style="color:#1d4ed8;font-weight:700;">Google Maps Local Advocates Directory</a> or contact the National Legal Services Authority (NALSA) toll-free helpline at <strong>15100</strong> for free legal aid.
+    <strong>⚠️ Information-Only Disclaimer:</strong> This application is provided <strong>just for information</strong> and general legal literacy only. It does not constitute formal legal advice, title certification, or legal representation, and no data or uploaded files are stored by this app. Always verify all records on official government portals and consult a qualified advocate enrolled with your State Bar Council before executing deeds or taking legal action.
   </div>
-
 </div>
 
 <!-- INSTALL MODAL -->
 <div class="modal-backdrop" id="install-modal" onclick="if(event.target===this)this.classList.remove('open')">
   <div class="modal-card">
-    <h3 style="font-size:1.15rem;margin-bottom:8px;">📲 Install NyayaSetu as an App</h3>
-    <p style="font-size:0.88rem;color:#475569;margin-bottom:12px;">Works offline-ready on Android, iPhone, Windows, and Mac once hosted on HTTPS (GitHub Pages / Netlify):</p>
-    <ul style="padding-left:18px;font-size:0.88rem;color:#1e293b;line-height:1.7;">
-      <li><strong>Android (Chrome):</strong> Tap <b>⋮ Menu</b> → <b>Add to Home screen</b> / <b>Install app</b>.</li>
-      <li><strong>iPhone / iPad (Safari):</strong> Tap <b>Share (↑)</b> → <b>Add to Home Screen</b>.</li>
-      <li><strong>Desktop (Chrome / Edge):</strong> Click the <b>Install icon (⊕)</b> in the address bar.</li>
+    <h3 style="font-size:1.15rem;margin-bottom:8px;">📲 Install NyayaSetu App</h3>
+    <ul style="padding-left:18px;font-size:0.88rem;line-height:1.7;">
+      <li><strong>Android Chrome:</strong> Menu (⋮) → <b>Add to Home screen</b> / <b>Install app</b>.</li>
+      <li><strong>iPhone Safari/Chrome:</strong> Share (↑) → <b>Add to Home Screen</b>.</li>
+      <li><strong>Desktop Chrome/Edge:</strong> Click <b>Install (⊕)</b> in the address bar.</li>
     </ul>
-    <button class="btn btn-primary" style="width:100%;margin-top:16px;" onclick="document.getElementById('install-modal').classList.remove('open')">Got It</button>
+    <button class="btn btn-primary" style="width:100%;margin-top:14px;" onclick="document.getElementById('install-modal').classList.remove('open')">Close</button>
   </div>
 </div>
 
 <script>
-  // Dynamic Web App Manifest for PWA installation
   const manifestData = {
-    name: "NyayaSetu — Indian Court, FIR & Legal Helper",
+    name: "NyayaSetu — Indian Legal, Deed, Land & EC Assistant",
     short_name: "NyayaSetu",
     start_url: ".",
     display: "standalone",
@@ -596,655 +435,551 @@
   document.getElementById("pwa-manifest").setAttribute("href", "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifestData)));
 
   const LANGUAGES = [
-    { code: "en-IN", name: "English", native: "English", sub: "Plain-Language Court, FIR & Legal Probability Helper" },
-    { code: "hi-IN", name: "Hindi", native: "हिन्दी", sub: "सरल भाषा में कोर्ट, FIR और कानूनी सहायता" },
-    { code: "kn-IN", name: "Kannada", native: "ಕನ್ನಡ", sub: "ಸರಳ ಕನ್ನಡದಲ್ಲಿ ನ್ಯಾಯಾಲಯ ಮತ್ತು FIR ಮಾಹಿತಿ" },
-    { code: "ta-IN", name: "Tamil", native: "தமிழ்", sub: "எளிய தமிழில் நீதிமன்றம் மற்றும் FIR வழிகாட்டி" },
-    { code: "te-IN", name: "Telugu", native: "తెలుగు", sub: "సులభమైన తెలుగులో కోర్టు మరియు FIR సహాయం" },
-    { code: "mr-IN", name: "Marathi", native: "मराठी", sub: "सोप्या मराठीत न्यायालय आणि FIR माहिती" },
-    { code: "bn-IN", name: "Bengali", native: "বাংলা", sub: "সহজ বাংলায় আদালত ও FIR সহায়তা" },
-    { code: "gu-IN", name: "Gujarati", native: "ગુજરાતી", sub: "સરળ ગુજરાતીમાં કોર્ટ અને FIR માર્ગદર્શન" },
-    { code: "ml-IN", name: "Malayalam", native: "മലയാളം", sub: "ലളിതമായ മലയാളത്തിൽ കോടതി, FIR സഹായി" },
-    { code: "pa-IN", name: "Punjabi", native: "ਪੰਜਾਬੀ", sub: "ਸੌਖੀ ਪੰਜਾਬੀ ਵਿੱਚ ਅਦਾਲਤ ਅਤੇ FIR ਜਾਣਕਾਰੀ" },
-    { code: "or-IN", name: "Odia", native: "ଓଡ଼ିଆ", sub: "ସରଳ ଓଡ଼ିଆରେ କୋର୍ଟ ଏବଂ FIR ସହାୟତା" },
-    { code: "as-IN", name: "Assamese", native: "অসমীয়া", sub: "সহজ অসমীয়াত আদালত আৰু FIR সহায়" }
+    { code: "en-IN", name: "English", native: "English" },
+    { code: "hi-IN", name: "Hindi", native: "हिन्दी" },
+    { code: "kn-IN", name: "Kannada", native: "ಕನ್ನಡ" },
+    { code: "ta-IN", name: "Tamil", native: "தமிழ்" },
+    { code: "te-IN", name: "Telugu", native: "తెలుగు" },
+    { code: "mr-IN", name: "Marathi", native: "मराठी" },
+    { code: "bn-IN", name: "Bengali", native: "বাংলা" },
+    { code: "gu-IN", name: "Gujarati", native: "ગુજરાતી" },
+    { code: "ml-IN", name: "Malayalam", native: "മലയാളം" },
+    { code: "pa-IN", name: "Punjabi", native: "ਪੰਜਾਬੀ" },
+    { code: "or-IN", name: "Odia", native: "ଓଡ଼ିଆ" },
+    { code: "as-IN", name: "Assamese", native: "অসমীয়া" }
   ];
-
   let selectedLang = LANGUAGES[0];
-  let currentRole = "complainant";
 
-  function renderLanguages() {
-    const grid = document.getElementById("lang-grid");
-    grid.innerHTML = LANGUAGES.map(l => `
-      <div class="lang-chip ${l.code === selectedLang.code ? 'active' : ''}" onclick="selectLanguage('${l.code}')">
+  function renderLangs() {
+    document.getElementById("lang-grid").innerHTML = LANGUAGES.map(l => `
+      <div class="lang-chip ${l.code === selectedLang.code ? 'active' : ''}" onclick="setLang('${l.code}')">
         <div>${l.native}</div>
         <div style="font-size:0.72rem;opacity:0.8;">${l.name}</div>
       </div>
     `).join("");
   }
 
-  function selectLanguage(code) {
+  function setLang(code) {
     const found = LANGUAGES.find(l => l.code === code);
     if (!found) return;
     selectedLang = found;
     document.getElementById("current-lang-badge").textContent = found.native;
-    document.getElementById("ui-subtitle").textContent = found.sub;
-    renderLanguages();
+    renderLangs();
   }
 
-  function detectScriptLanguage(text) {
-    if (/[\u0900-\u097F]/.test(text)) return "hi-IN";
-    if (/[\u0C80-\u0CFF]/.test(text)) return "kn-IN";
-    if (/[\u0B80-\u0BFF]/.test(text)) return "ta-IN";
-    if (/[\u0C00-\u0C7F]/.test(text)) return "te-IN";
-    if (/[\u0980-\u09FF]/.test(text)) return "bn-IN";
-    if (/[\u0A80-\u0AFF]/.test(text)) return "gu-IN";
-    if (/[\u0D00-\u0D7F]/.test(text)) return "ml-IN";
-    if (/[\u0A00-\u0A7F]/.test(text)) return "pa-IN";
-    if (/[\u0B00-\u0B7F]/.test(text)) return "or-IN";
+  function detectScriptLang(txt) {
+    if (/[\u0900-\u097F]/.test(txt)) return "hi-IN";
+    if (/[\u0C80-\u0CFF]/.test(txt)) return "kn-IN";
+    if (/[\u0B80-\u0BFF]/.test(txt)) return "ta-IN";
+    if (/[\u0C00-\u0C7F]/.test(txt)) return "te-IN";
+    if (/[\u0980-\u09FF]/.test(txt)) return "bn-IN";
+    if (/[\u0A80-\u0AFF]/.test(txt)) return "gu-IN";
+    if (/[\u0D00-\u0D7F]/.test(txt)) return "ml-IN";
+    if (/[\u0A00-\u0A7F]/.test(txt)) return "pa-IN";
+    if (/[\u0B00-\u0B7F]/.test(txt)) return "or-IN";
     return "en-IN";
   }
 
-  // Voice Recognition with Auto-Detection
-  let recognition = null;
-  let isListening = false;
-
+  let rec = null;
   function toggleVoiceCapture() {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      alert("Live speech recognition is not supported in this browser. Try Chrome on Android/Desktop or click 'Try Sample Voice Brief'.");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      alert("Live speech recognition is not supported in this browser. Type your brief facts directly in the box.");
       return;
     }
-    if (isListening && recognition) {
-      recognition.stop();
-      return;
-    }
-    recognition = new SpeechRec();
-    recognition.lang = selectedLang.code;
-    recognition.interimResults = true;
-    recognition.continuous = false;
-
-    const micBtn = document.getElementById("mic-btn");
-    const statusEl = document.getElementById("voice-status");
-
-    recognition.onstart = () => {
-      isListening = true;
-      micBtn.classList.add("listening");
-      statusEl.textContent = "Listening... Speak your issue clearly.";
-    };
-    recognition.onresult = (event) => {
-      let transcript = "";
-      for (let i = event.resultIndex; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript;
-      }
-      document.getElementById("problem-desc").value = transcript;
-      const detected = detectScriptLanguage(transcript);
-      selectLanguage(detected);
+    rec = new SR();
+    rec.lang = selectedLang.code;
+    rec.interimResults = true;
+    rec.onresult = (e) => {
+      let s = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) s += e.results[i][0].transcript;
+      document.getElementById("brief-facts").value = s;
+      const dCode = detectScriptLang(s);
+      setLang(dCode);
       document.getElementById("detected-lang-status").textContent = "Detected: " + selectedLang.native;
+      liveAnalyzeFacts();
     };
-    recognition.onerror = (e) => {
-      statusEl.textContent = "Mic error (" + e.error + "). You can type or use Sample Voice Brief.";
-    };
-    recognition.onend = () => {
-      isListening = false;
-      micBtn.classList.remove("listening");
-      statusEl.textContent = "Voice captured & analyzed.";
-      if (document.getElementById("problem-desc").value.trim().length > 8) {
-        analyzeCase();
-      }
-    };
-    recognition.start();
+    rec.start();
+    document.getElementById("voice-status").textContent = "Listening... speak your facts.";
   }
 
-  function simulateVoiceDemo() {
-    const demoText = "मैंने बेंगलुरु की एक कंपनी में 2 साल काम किया, बिना नोटिस निकाल दिया और ₹1,80,000 सैलरी रोक ली है।";
-    document.getElementById("problem-desc").value = demoText;
-    selectLanguage("hi-IN");
-    document.getElementById("detected-lang-status").textContent = "Auto-Detected: हिन्दी (Hindi)";
-    document.getElementById("voice-status").textContent = "Sample Hindi voice transcript loaded & analyzed.";
-    analyzeCase();
-  }
-
-  function setRole(role) {
-    currentRole = role;
-    document.getElementById("role-complainant").classList.toggle("active", role === "complainant");
-    document.getElementById("role-accused").classList.toggle("active", role === "accused");
-  }
-
-  function switchTab(tabName, btn) {
-    document.querySelectorAll(".section-view").forEach(s => s.classList.remove("active"));
+  function switchTab(id, btn) {
+    document.querySelectorAll(".section-view").forEach(v => v.classList.remove("active"));
     document.querySelectorAll(".nav-tab").forEach(b => b.classList.remove("active"));
-    document.getElementById("tab-" + tabName).classList.add("active");
+    document.getElementById("tab-" + id).classList.add("active");
     btn.classList.add("active");
   }
 
-  const SAMPLES = {
-    labour_mgr: {
-      role: "complainant",
-      area: "Whitefield, Bengaluru, Karnataka",
-      amount: 240000,
-      text: "I worked as a Senior Engineering Team Lead in an IT firm in Whitefield Bengaluru managing 12 developers. They terminated me without notice and withheld ₹2,40,000 in earned salary and reliving letter."
-    },
-    labour_worker: {
-      role: "complainant",
-      area: "Peenya, Bengaluru, Karnataka",
-      amount: 95000,
-      text: "I worked as a CNC machine operator in a factory in Peenya for 4 years. The owner locked the unit and did not pay 3 months wages and gratuity totaling ₹95,000."
-    },
-    cheque: {
-      role: "complainant",
-      area: "Andheri West, Mumbai, Maharashtra",
-      amount: 350000,
-      text: "A client gave me a cheque of ₹3,50,000 for goods supplied, which bounced due to Insufficient Funds 10 days ago. Bank return memo received."
-    },
-    cyber: {
-      role: "complainant",
-      area: "Indiranagar, Bengaluru, Karnataka",
-      amount: 85000,
-      text: "Fraudsters tricked me via fake KYC link and debited ₹85,000 from my UPI account yesterday. I have transaction UTR numbers."
-    },
-    property: {
-      role: "complainant",
-      area: "Koramangala, Bengaluru, Karnataka",
-      amount: 150000,
-      text: "I vacated my rented flat in Koramangala after giving 2 months notice, handed over keys, but landlord is refusing to refund ₹1,50,000 security deposit."
-    },
-    consumer: {
-      role: "complainant",
-      area: "Dwarka, New Delhi, Delhi",
-      amount: 1800000,
-      text: "Builder took ₹18,00,000 booking and installments for a flat promised in 2024, project is stalled with no occupancy certificate."
-    },
-    mact: {
-      role: "complainant",
-      area: "Anna Nagar, Chennai, Tamil Nadu",
-      amount: 600000,
-      text: "A speeding commercial van hit my two-wheeler causing leg fracture and hospital bills of ₹2.5 lakh. FIR registered by traffic police."
-    },
-    family: {
-      role: "complainant",
-      area: "Banjara Hills, Hyderabad, Telangana",
-      amount: 40000,
-      text: "My husband deserted me and our 5-year-old child and refuses to pay monthly household or school maintenance."
-    },
-    criminal: {
-      role: "accused",
-      area: "Saket, New Delhi, Delhi",
-      amount: 0,
-      text: "A business partner filed a false cheating FIR against me over a civil payment delay and police called me to the station."
-    }
-  };
-
-  function loadSample(key) {
-    const s = SAMPLES[key];
-    if (!s) return;
-    setRole(s.role);
-    document.getElementById("problem-desc").value = s.text;
-    document.getElementById("incident-area").value = s.area;
-    document.getElementById("claim-amount").value = s.amount;
-    syncLocality(s.area);
-    analyzeCase();
+  function setSampleFact(text, amt, area) {
+    document.getElementById("brief-facts").value = text;
+    if (amt !== undefined) document.getElementById("case-amount").value = amt;
+    if (area) syncAllAreas(area);
+    liveAnalyzeFacts();
   }
 
-  function syncLocality(val) {
-    document.getElementById("incident-area").value = val;
-    document.getElementById("loc-search-input").value = val;
-    const link = document.getElementById("disclaimer-maps-link");
-    if (link) link.href = "https://www.google.com/maps/search/" + encodeURIComponent("advocates near " + (val || "India"));
-    renderJurisdictionAndLawyers(false);
+  function syncAllAreas(val) {
+    document.getElementById("case-area").value = val;
+    document.getElementById("deed-area").value = val;
+    document.getElementById("land-locality-input").value = val;
+    renderDeedAndCost();
+    renderLandJurisdiction();
+    renderDocAdvocates();
   }
 
-  function detectStateMultiplier(area) {
-    const a = area.toLowerCase();
-    if (a.includes("mumbai") || a.includes("maharashtra") || a.includes("pune")) return { state: "Maharashtra", tier: 1.25, feeRate: 0.055 };
-    if (a.includes("delhi") || a.includes("gurgaon") || a.includes("noida")) return { state: "Delhi NCR", tier: 1.25, feeRate: 0.045 };
-    if (a.includes("bengaluru") || a.includes("bangalore") || a.includes("karnataka")) return { state: "Karnataka", tier: 1.15, feeRate: 0.065 };
-    if (a.includes("chennai") || a.includes("tamil")) return { state: "Tamil Nadu", tier: 1.05, feeRate: 0.03 };
-    if (a.includes("hyderabad") || a.includes("telangana")) return { state: "Telangana", tier: 1.05, feeRate: 0.04 };
-    if (a.includes("kolkata") || a.includes("bengal")) return { state: "West Bengal", tier: 1.0, feeRate: 0.05 };
-    return { state: "India (District Standard)", tier: 0.9, feeRate: 0.045 };
-  }
-
-  function classifyDispute(text, role, amount) {
-    const t = text.toLowerCase();
-    const isManagerial = /(manager|team lead|lead|vp|director|head|architect|supervisor|hr head|executive)/i.test(t);
-
-    // 1. Labour & Employment
-    if (/(salary|wages|terminated|employer|company|hr|gratuity|pf|factory|operator|workman|सैलरी|नौकरी|ಕಂಪನಿ|சம்பளம்)/i.test(t)) {
-      if (isManagerial) {
-        return {
-          category: "Employment / White-Collar Contractual Dispute",
-          verdict: role === "complainant" ? "YES — Withholding Earned Salary Is Legally Wrongful (Civil Breach)" : "DEFENSIBLE IF MISCONDUCT PROVEN — Earned Wages Still Payable",
-          verdictBadge: "badge-amber",
-          maintainability: "⚠️ LABOUR COURT NOT APPLICABLE (Managerial / Supervisory Role)",
-          maintainabilityNote: "Because your description indicates a supervisory/team-lead role, you are likely excluded from the statutory 'Workman' definition under Sec. 2(s) ID Act / Sec. 2(zr) IR Code, 2020. Filing in Labour Court has only ~14% survival probability (risk of threshold dismissal). Instead, file a Summary Civil Recovery Suit (Order XXXVII CPC) or Shops & Establishments Authority claim.",
-          baseProb: 68,
-          labourTrapProb: 14,
-          laws: "Indian Contract Act, 1872 (Sec. 73) • Payment of Wages / State Shops & Establishments Act • Order XXXVII CPC",
-          forum: "City Civil Court (Summary Suit) / State Shops & Establishments Authority",
-          perception: "Civil courts treat unpaid earned salary for completed work as an admitted debt when supported by offer letters, payslips, and bank credits, though companies often counter-allege notice-period recovery.",
-          precedent: "Comparable Indian Rulings: High Courts consistently hold that employers cannot forfeit already-earned salary without a quantified, proven loss, while relegating managerial staff to Civil Courts rather than Labour Tribunals.",
-          costProfile: { civilAdValorem: true, baseRetainer: 22000, perHearing: 2500, hearings: 12, notice: 4500 },
-          steps: [
-            "Send a formal Legal Demand Notice giving 15 days to release earned salary, TDS Form-16, and relieving letter.",
-            "Do NOT file in Labour Court if your role involved managing staff—file before the Shops & Establishments Authority or Civil Court.",
-            "Attach appointment letter, last 6 months' bank statements, and exit emails to seek summary judgment."
-          ]
-        };
-      }
-      return {
-        category: "Industrial / Workman Wage & Retrenchment Dispute",
-        verdict: role === "complainant" ? "YES — Unpaid Wages & Retrenchment Without Notice Violate Labour Law" : "HIGH EMPLOYER LIABILITY — Statutory Dues & Inquiry Mandatory",
-        verdictBadge: "badge-green",
-        maintainability: "✅ MAINTAINABLE IN LABOUR COURT / LABOUR COMMISSIONER",
-        maintainabilityNote: "Your operational/non-managerial duties qualify under the 'Workman' protection framework, giving access to zero-court-fee conciliation before the Assistant Labour Commissioner and Labour Court.",
-        baseProb: 74,
-        laws: "Industrial Disputes Act, 1947 (Sec. 25F, 33C(2)) • Payment of Wages Act • Payment of Gratuity Act",
-        forum: "Assistant Labour Commissioner (Conciliation) → Presiding Officer, Labour Court",
-        perception: "Labour Commissioners and Labour Courts strongly scrutinize employers who fail to produce attendance registers, wage slips, or domestic inquiry records.",
-        precedent: "Comparable Indian Rulings: Under Sec. 33C(2), undisputed unpaid wages and statutory retrenchment compensation are routinely awarded with interest when employer muster rolls are missing.",
-        costProfile: { civilAdValorem: false, fixedCourtFee: 100, baseRetainer: 12000, perHearing: 1500, hearings: 14, notice: 3000 },
-        steps: [
-          "File a written complaint before the local Assistant Labour Commissioner (ALC) with ID card, wage proof, and gate pass.",
-          "Attend mandatory conciliation meetings; ~45% of wage claims settle at the ALC stage.",
-          "If unresolved, obtain Failure Report and file recovery application under Sec. 33C(2) in Labour Court."
-        ]
-      };
-    }
-
-    // 2. Cheque Bounce
-    if (/(cheque|check|bounce|dishonour|138|insufficient funds)/i.test(t)) {
-      return {
-        category: "Cheque Dishonour (Section 138 NI Act)",
-        verdict: role === "complainant" ? "YES — Dishonour of Cheque for Legally Enforceable Debt Is a Criminal Offence" : "STRICT STATUTORY PRESUMPTION — Must Rebut Debt or Notice Defect",
-        verdictBadge: "badge-green",
-        maintainability: "✅ HIGHLY MAINTAINABLE (Strict 30-Day Notice & 30-Day Filing Clock)",
-        maintainabilityNote: "Section 139 NI Act creates a statutory presumption in favour of the cheque holder once signature is admitted, provided the legal demand notice is sent within 30 days of the bank return memo.",
-        baseProb: role === "complainant" ? 79 : 34,
-        laws: "Negotiable Instruments Act, 1881 — Sections 138, 139 & 143A (20% Interim Compensation)",
-        forum: "Judicial Magistrate First Class (JMFC) / Metropolitan Magistrate (NI Act Court)",
-        perception: "Magistrates strictly verify the three dates: cheque presentation (within 3 months), statutory notice (within 30 days of memo), and complaint filing (within 30 days after 15-day grace period).",
-        precedent: "Comparable Indian Rulings: Supreme Court in Rangappa v. Sri Mohan confirmed presumption covers legally enforceable debt; Courts can also order up to 20% interim compensation under Sec. 143A.",
-        costProfile: { civilAdValorem: true, baseRetainer: 18000, perHearing: 2000, hearings: 10, notice: 4000 },
-        steps: [
-          "Preserve the original bounced cheque and stamped Bank Return Memo.",
-          "Send a Speed Post Legal Notice within 30 days of the return memo demanding payment within 15 days.",
-          "If unpaid after 15 days, file complaint before the Magistrate Court where the payee's bank branch is located."
-        ]
-      };
-    }
-
-    // 3. Cyber / UPI Fraud
-    if (/(upi|cyber|fraud|scam|hack|phishing|otp|debited|bank)/i.test(t)) {
-      return {
-        category: "Cyber Financial Fraud & Online Cheating",
-        verdict: role === "complainant" ? "YES — Unauthorized Electronic Debit & Phishing Are Cognizable Offences" : "ACCOUNT FREEZE — Must Prove Legitimate Commercial Consideration",
-        verdictBadge: "badge-green",
-        maintainability: "✅ IMMEDIATE 1930 NCRP LIEN FREEZE + MAGISTRATE RELEASE",
-        maintainabilityNote: "Success depends heavily on reporting within the 'Golden Hour' on 1930 / cybercrime.gov.in so banks freeze beneficiary layers before cash-out.",
-        baseProb: 62,
-        laws: "Bharatiya Nyaya Sanhita (BNS) Sec. 318(4) • IT Act, 2000 Sec. 66C, 66D • BNSS Sec. 497 (Release of Frozen Funds)",
-        forum: "Cyber Crime Police Station (CEN) & Jurisdictional Magistrate Court",
-        perception: "Once funds are frozen in beneficiary bank accounts via NCRP, Magistrates routinely order banks to refund frozen amounts to victims upon indemnity bond.",
-        precedent: "Comparable Indian Rulings: High Courts across Karnataka, Delhi, and Maharashtra direct banks to follow RBI Zero-Liability circulars when customer reports unauthorized fraud promptly.",
-        costProfile: { civilAdValorem: false, fixedCourtFee: 250, baseRetainer: 12000, perHearing: 2000, hearings: 5, notice: 2000 },
-        steps: [
-          "Call 1930 immediately and log the UTR/Transaction ID on cybercrime.gov.in to trigger bank lien marking.",
-          "Submit written complaint + bank statement to your bank branch within 3 days for RBI zero-liability protection.",
-          "Once police confirm frozen funds, file a Sec. 497 BNSS application before the Magistrate for refund."
-        ]
-      };
-    }
-
-    // 4. Property / Rent Deposit
-    if (/(rent|landlord|tenant|deposit|evict|vacate|flat|lease|property)/i.test(t)) {
-      return {
-        category: "Tenancy, Security Deposit & Property Dispute",
-        verdict: role === "complainant" ? "YES — Retaining Security Deposit Without Proven Damage Is Unlawful" : "RETENTION VALID ONLY FOR DOCUMENTED ARREARS OR DAMAGE",
-        verdictBadge: "badge-green",
-        maintainability: "✅ MAINTAINABLE IN CIVIL / RENT COURT",
-        maintainabilityNote: "Written rental agreement and handover photos/messages make deposit recovery straightforward, though ordinary civil suits take 1.5–3 years unless settled post-notice.",
-        baseProb: 71,
-        laws: "Transfer of Property Act, 1882 (Sec. 108) • State Rent Control Act • Indian Contract Act (Sec. 73)",
-        forum: "Small Causes Court / Rent Controller / City Civil Court",
-        perception: "Judges expect landlords to produce itemized repair bills or unpaid utility bills; vague claims of 'painting charges' without contract clauses are routinely rejected.",
-        precedent: "Comparable Indian Rulings: Civil and Small Causes Courts award refund of security deposit with 6%–9% p.a. interest where possession handover is acknowledged.",
-        costProfile: { civilAdValorem: true, baseRetainer: 18000, perHearing: 2000, hearings: 11, notice: 3500 },
-        steps: [
-          "Record video walkthrough and WhatsApp/email confirmation on the day keys are handed over.",
-          "Serve a 15-day Legal Notice demanding deposit refund with bank details.",
-          "File a money recovery suit in Small Causes / Civil Court if landlord ignores notice."
-        ]
-      };
-    }
-
-    // 5. RERA / Consumer
-    if (/(builder|rera|possession|flat|apartment|consumer|defective|insurance|refund|service)/i.test(t)) {
-      return {
-        category: "Consumer Deficiency / RERA Real Estate Delay",
-        verdict: role === "complainant" ? "YES — Delay Beyond Agreement Date or Service Deficiency Is Actionable" : "FORCE MAJEURE DEFENCE LIMITED TO STRICT STATUTORY GROUNDS",
-        verdictBadge: "badge-green",
-        maintainability: "✅ LOW-FEE STATUTORY FORUM (District/State Consumer Commission or RERA)",
-        maintainabilityNote: "Consumer Commissions charge ₹0 court fee for claims up to ₹5 lakh and nominal slabs above that—making it far cheaper than Civil Court.",
-        baseProb: 76,
-        laws: "Consumer Protection Act, 2019 (Sec. 35) • Real Estate (Regulation and Development) Act, 2016 (Sec. 18)",
-        forum: "District/State Consumer Disputes Redressal Commission or State RERA Authority",
-        perception: "Both RERA and Consumer Commissions treat one-sided builder clauses as unfair trade practices and grant full refund with ~9%–10% interest or monthly delay compensation.",
-        precedent: "Comparable Indian Rulings: Supreme Court in Imperia Structures & Pioneer Urban Land upheld homebuyers' absolute right to refund with interest upon construction delay.",
-        costProfile: { civilAdValorem: false, fixedCourtFee: amount <= 500000 ? 0 : 2000, baseRetainer: 20000, perHearing: 2000, hearings: 9, notice: 3500 },
-        steps: [
-          "Compile Builder-Buyer Agreement, payment receipts, and promised possession date.",
-          "Issue a written notice seeking refund with interest or immediate possession.",
-          "File online via e-Jagriti (Consumer) or your State RERA portal."
-        ]
-      };
-    }
-
-    // 6. Road Accident MACT
-    if (/(accident|hit|fracture|injury|vehicle|car|bike|mact|insurance|motor)/i.test(t)) {
-      return {
-        category: "Motor Accident Compensation Claim (MACT)",
-        verdict: "YES — Victim Is Entitled to Statutory Third-Party Insurance Compensation",
-        verdictBadge: "badge-green",
-        maintainability: "✅ MAINTAINABLE BEFORE MOTOR ACCIDENT CLAIMS TRIBUNAL",
-        maintainabilityNote: "No upfront court fee is required in most states; compensation is paid directly by the offending vehicle's insurer upon FIR, chargesheet, and medical bills.",
-        baseProb: 81,
-        laws: "Motor Vehicles Act, 1988 (Sec. 166 & 164) • Central Motor Vehicles Rules",
-        forum: "Motor Accident Claims Tribunal (MACT) at District Court",
-        perception: "Tribunals assess negligence on preponderance of probability (FIR + site panchnama) and calculate compensation using income, age multiplier, and disability percentage.",
-        precedent: "Comparable Indian Rulings: Supreme Court in National Insurance Co. v. Pranay Sethi standardized future prospects and medical/loss-of-earning multipliers.",
-        costProfile: { civilAdValorem: false, fixedCourtFee: 500, baseRetainer: 15000, perHearing: 1500, hearings: 12, notice: 1500 },
-        steps: [
-          "Obtain certified copies of FIR, Spot Mahazar, IMV Inspection Report, and Wound Certificate.",
-          "Preserve all original hospital discharge summaries, pharmacy bills, and income proof.",
-          "File claim petition before MACT where accident occurred or where claimant resides."
-        ]
-      };
-    }
-
-    // 7. Family / Maintenance
-    if (/(husband|wife|divorce|maintenance|alimony|custody|child|domestic|marriage|498a)/i.test(t)) {
-      return {
-        category: "Matrimonial, Maintenance & Domestic Protection",
-        verdict: role === "complainant" ? "YES — Dependent Spouse & Minor Children Have Statutory Right to Maintenance" : "INCOME AFFIDAVIT MANDATORY — False Allegations Can Be Contested",
-        verdictBadge: "badge-amber",
-        maintainability: "✅ MAINTAINABLE IN FAMILY COURT / MAGISTRATE (BNSS Sec. 144 / DV Act)",
-        maintainabilityNote: "Both parties must file mandatory Assets & Liabilities affidavits per Supreme Court guidelines; interim maintenance is usually decided within 3–6 months.",
-        baseProb: 72,
-        laws: "Bharatiya Nagarik Suraksha Sanhita (BNSS) Sec. 144 • Protection of Women from Domestic Violence Act, 2005 • Hindu Marriage Act Sec. 24",
-        forum: "Principal Judge, Family Court / Judicial Magistrate Court",
-        perception: "Family Courts prioritize child welfare and prevention of destitution, heavily relying on bank statements, ITRs, and lifestyle evidence rather than bare verbal claims.",
-        precedent: "Comparable Indian Rulings: Supreme Court in Rajnesh v. Neha mandated uniform income-affidavit disclosure and payment of maintenance from the date of application.",
-        costProfile: { civilAdValorem: false, fixedCourtFee: 200, baseRetainer: 22000, perHearing: 2500, hearings: 15, notice: 3000 },
-        steps: [
-          "Gather marriage proof, child birth/school fee receipts, and spouse's income/employer details.",
-          "Prepare the Rajnesh v. Neha Assets & Liabilities Affidavit accurately.",
-          "File for interim maintenance alongside mediation counseling at Family Court."
-        ]
-      };
-    }
-
-    // 8. Criminal / FIR / Bail (Default or Explicit)
-    if (/(fir|police|bail|arrest|summons|cheating|assault|threat|criminal|420|318)/i.test(t) || role === "accused") {
-      return {
-        category: role === "accused" ? "Criminal Defence, FIR Quashing & Bail Protection" : "Cognizable Offence & Police FIR / Magistrate Complaint",
-        verdict: role === "accused" ? "PROTECTIVE REMEDY AVAILABLE — Civil Disputes Cannot Be Given Criminal Colour" : "YES — Police Must Register FIR for Cognizable Offences (Sec. 173 BNSS)",
-        verdictBadge: "badge-amber",
-        maintainability: "✅ MAINTAINABLE BEFORE SESSIONS / HIGH COURT OR MAGISTRATE",
-        maintainabilityNote: role === "accused"
-          ? "For offences punishable up to 7 years, police cannot arrest mechanically without serving a Sec. 35(3) BNSS notice (Arnesh Kumar guidelines)."
-          : "If local police refuse to register an FIR, escalate to the Superintendent/DCP (Sec. 173(4) BNSS) and then file a Sec. 175(3) BNSS application before the Magistrate.",
-        baseProb: role === "accused" ? 66 : 64,
-        laws: "Bharatiya Nagarik Suraksha Sanhita (BNSS) Sec. 35(3), 173, 175(3), 482 (Anticipatory Bail) • BNS Sec. 318 / 316",
-        forum: "Jurisdictional Magistrate Court / Principal District & Sessions Court / High Court",
-        perception: "Courts strictly examine whether a commercial or contractual dispute is being dressed up as criminal cheating without initial dishonest intention.",
-        precedent: "Comparable Indian Rulings: Supreme Court in Arnesh Kumar v. State of Bihar and Lalita Kumari v. Govt. of UP govern mandatory FIR registration and protection against arbitrary arrest.",
-        costProfile: { civilAdValorem: false, fixedCourtFee: 250, baseRetainer: 25000, perHearing: 3000, hearings: 8, notice: 3000 },
-        steps: role === "accused" ? [
-          "Obtain a copy of the FIR from your State Police portal or District Court website immediately.",
-          "If offence carries <=7 years punishment, cooperate pursuant to Sec. 35(3) BNSS notice; apply for Anticipatory Bail (Sec. 482 BNSS) if arrest is apprehended.",
-          "Compile written contracts, invoices, and chats showing the dispute is purely civil."
-        ] : [
-          "Submit a written, signed complaint at the jurisdictional Police Station and take a stamped acknowledgement.",
-          "If refused, send complaint by Registered Post to the DCP / SP under Sec. 173(4) BNSS.",
-          "File a private complaint with affidavit before the Magistrate under Sec. 175(3) BNSS."
-        ]
-      };
-    }
-
-    // 9. General Civil Recovery / Breach of Contract
-    return {
-      category: "Civil Breach of Contract & Money Recovery",
-      verdict: role === "complainant" ? "YES — Unpaid Contractual Dues Are Recoverable Within 3 Years" : "DEFENSIBLE IF PERFORMANCE DEFECT OR LIMITATION BAR EXISTS",
-      verdictBadge: "badge-blue",
-      maintainability: "✅ MAINTAINABLE IN CIVIL / COMMERCIAL COURT (3-Year Limitation)",
-      maintainabilityNote: "Written invoices, purchase orders, or WhatsApp acknowledgements extend or establish liability clearly within the 3-year Limitation Act window.",
-      baseProb: 67,
-      laws: "Indian Contract Act, 1872 (Sec. 73) • Code of Civil Procedure, 1908 (Order VII / Order XXXVII) • Limitation Act, 1963",
-      forum: amount >= 300000 ? "Commercial Court (District Judge Level)" : "City Civil Court / Civil Judge (Junior/Senior Division)",
-      perception: "Civil judges rely primarily on written documentary trails and ledger acknowledgements; oral assurances carry low evidentiary weight.",
-      precedent: "Comparable Indian Rulings: Courts award principal sum plus 6%–12% p.a. pendente lite interest where delivery/service proof and unpaid invoices are proved.",
-      costProfile: { civilAdValorem: true, baseRetainer: 20000, perHearing: 2200, hearings: 13, notice: 4000 },
-      steps: [
-        "Compile all invoices, delivery proofs, GST filings, and email/WhatsApp payment promises.",
-        "Serve a formal Legal Demand Notice giving 15 days to pay.",
-        "Initiate pre-institution mediation (mandatory if Commercial Dispute >= ₹3 lakh) before filing suit."
-      ]
-    };
-  }
-
-  function formatINR(n) {
+  function fmtINR(n) {
     return "₹" + Math.round(n).toLocaleString("en-IN");
   }
 
-  function analyzeCase() {
-    const desc = document.getElementById("problem-desc").value.trim();
-    if (!desc) {
-      alert("Please type or speak a short description of your issue first.");
+  // INSTANT CASE ANALYSIS + CLARIFICATION PROMPTS + PROBABILITY & LITIGATION COST
+  function liveAnalyzeFacts() {
+    const facts = document.getElementById("brief-facts").value.trim();
+    const out = document.getElementById("instant-case-output");
+    if (!facts) {
+      out.innerHTML = "";
       return;
     }
-    const area = document.getElementById("incident-area").value.trim() || "Peenya, Bengaluru, Karnataka";
-    const amount = Math.max(0, Number(document.getElementById("claim-amount").value) || 0);
+    const f = facts.toLowerCase();
+    const area = document.getElementById("case-area").value.trim() || "Bengaluru, Karnataka";
+    const amount = Math.max(0, Number(document.getElementById("case-amount").value) || 0);
 
-    const info = classifyDispute(desc, currentRole, amount);
-    const stateInfo = detectStateMultiplier(area);
+    let provisions = "Indian Contract Act, 1872 (Sec. 73) & Specific Relief / Civil Recovery Principles";
+    let rightWrong = "<strong>What is Right:</strong> Paying agreed consideration or performing lawful obligations gives you enforceable rights. <strong>What is Wrong:</strong> Withholding money, refusing agreed performance, or acting without legal authority breaches statutory duties.";
+    let hasCase = "YES — Prima facie civil/statutory remedy available subject to documentary proof.";
+    let badgeClass = "badge-green";
+    let prob = 68;
+    let baseRetainer = 18000, perHearing = 2000, hearings = 11, courtFee = Math.min(95000, Math.max(1000, amount * 0.05));
+    let forum = "Civil Court / Jurisdictional Authority";
+    const questions = [];
 
-    // Adjust probability based on documentary checklist
-    let adj = 0;
-    if (document.getElementById("ev-contract").checked) adj += 5; else adj -= 8;
-    if (document.getElementById("ev-bank").checked) adj += 5; else adj -= 6;
-    if (document.getElementById("ev-notice").checked) adj += 3;
-    if (document.getElementById("ev-chats").checked) adj += 3;
-    if (document.getElementById("ev-witness").checked) adj += 3;
-    if (document.getElementById("ev-timely").checked) adj += 2; else adj -= 22;
+    if (/(land|plot|site|acre|survey|rtc|pahani|ec|encumbrance|advance|sale deed|khata|panchayat|nagasandra)/i.test(f)) {
+      provisions = "Transfer of Property Act, 1882 • Registration Act, 1908 (Sec. 17) • Karnataka Land Revenue Act • PTCL / Lake & Buffer Rules";
+      rightWrong = "<strong>What is Right:</strong> Insisting on clear title, RTC/Pahani, 30-year EC, and lawful conversion/zoning before paying full price is completely right. <strong>What is Wrong:</strong> Collecting advance money on disputed, unverified, lake/buffer/kharab, or restricted land—or refusing refund when title fails—is legally improper.";
+      hasCase = "YES — You can demand title documents/refund or issue a legal notice, provided land transferability is verified.";
+      prob = 71;
+      forum = "Civil Court / RERA (if registered project) / Revenue Authority";
+      if (!/(survey|sy\s*no|hissa)/i.test(f)) questions.push("What is the exact Survey Number / Hissa / Plot / Khata number and village name?");
+      if (!/(agreement|receipt|cheque|upi|bank)/i.test(f)) questions.push("Do you have a written Agreement of Sale, payment receipt, or bank/UPI transfer proof?");
+      if (!/(rtc|pahani|ec|converted|dc)/i.test(f)) questions.push("Is the land agricultural (RTC/Pahani), converted (NA/DC order), or a Gram Panchayat/approved layout site?");
+    } else if (/(salary|wages|employer|company|terminated|relieving|gratuity|pf)/i.test(f)) {
+      const isMgr = /(manager|team lead|lead|vp|director|head|supervisor|executive)/i.test(f);
+      provisions = isMgr
+        ? "Indian Contract Act, 1872 (Sec. 73) • State Shops & Establishments Act • Order XXXVII CPC (Summary Civil Suit)"
+        : "Industrial Disputes Act, 1947 (Sec. 25F, 33C(2)) • Payment of Wages Act • Industrial Relations Code (Sec. 2(zr))";
+      rightWrong = "<strong>What is Right:</strong> Expecting timely payment for work already performed is legally right. <strong>What is Wrong:</strong> Withholding earned wages arbitrarily without lawful deduction or due process is wrong.";
+      hasCase = isMgr
+        ? "YES (Via Civil / Shops & Establishments Route — Labour Court ~14% due to supervisory role)"
+        : "YES — Maintainable before Labour Commissioner / Labour Court with low court fees.";
+      prob = isMgr ? 68 : 74;
+      courtFee = isMgr ? Math.max(1000, amount * 0.05) : 100;
+      forum = isMgr ? "City Civil Court (Summary Suit) / Shops & Establishments Authority" : "Assistant Labour Commissioner → Labour Court";
+      if (!/(offer|appointment|salary slip|bank)/i.test(f)) questions.push("Do you have an appointment letter, salary slips, or bank credits showing agreed wages?");
+      if (!/(notice|email|whatsapp)/i.test(f)) questions.push("Did you send a written demand or email asking for pending dues and relieving documents?");
+    } else if (/(cheque|bounce|138|dishonour)/i.test(f)) {
+      provisions = "Negotiable Instruments Act, 1881 — Section 138 & Section 139 (Statutory Presumption)";
+      rightWrong = "<strong>What is Right:</strong> Presenting a cheque issued for a legally enforceable debt and demanding payment upon bounce is right. <strong>What is Wrong:</strong> Issuing a cheque without sufficient funds to evade valid liability is a statutory offence.";
+      hasCase = "YES — Actionable under Sec. 138 NI Act if statutory notice timelines (30 days from memo) are met.";
+      prob = 78;
+      forum = "Judicial Magistrate First Class (JMFC) / NI Act Court";
+      if (!/(memo|date|days|notice)/i.test(f)) questions.push("On what exact date did the bank issue the cheque return memo, and has a legal notice been sent within 30 days?");
+    } else if (/(upi|cyber|fraud|scam|hack|phishing|debited)/i.test(f)) {
+      provisions = "Bharatiya Nyaya Sanhita (BNS) Sec. 318(4) • IT Act, 2000 Sec. 66C, 66D • BNSS Sec. 497";
+      rightWrong = "<strong>What is Right:</strong> Reporting unauthorized debits immediately on 1930 / cybercrime.gov.in protects your refund claim. <strong>What is Wrong:</strong> Unauthorized electronic deception and fund diversion are cognizable offences.";
+      hasCase = "YES — Immediate 1930 lien freeze + Magistrate refund order u/s 497 BNSS.";
+      prob = 63;
+      courtFee = 250;
+      hearings = 5;
+      forum = "Cyber Crime Police Station (1930) & Jurisdictional Magistrate Court";
+      questions.push("Have you logged the UTR transaction ID on 1930 / cybercrime.gov.in and notified your bank within 3 days?");
+    } else if (/(police|fir|complaint|bail|summons|boundary|threat)/i.test(f)) {
+      provisions = "Bharatiya Nagarik Suraksha Sanhita (BNSS) — Sec. 35(3), 173, 175(3), 482 • Bharatiya Nyaya Sanhita (BNS)";
+      rightWrong = "<strong>What is Right:</strong> Seeking lawful protection or defending against false allegations is right. <strong>What is Wrong:</strong> Giving criminal colour to a purely civil dispute or acting without due process creates legal risk.";
+      hasCase = "CONDITIONAL / PROTECTIVE — Depends on whether the dispute is criminal or civil in nature.";
+      badgeClass = "badge-amber";
+      prob = 65;
+      courtFee = 250;
+      hearings = 8;
+      forum = "Jurisdictional Magistrate / Sessions Court";
+      if (!/(fir|notice|station)/i.test(f)) questions.push("Has an FIR actually been registered or station-house notice issued, and which police station has jurisdiction?");
+    }
 
-    const finalProb = Math.max(12, Math.min(89, info.baseProb + adj));
+    if (!questions.length) {
+      questions.push("What is the exact date of the incident/agreement and the exact rupee amount involved?");
+      questions.push("Do you have written/digital proof and the other party's full name and address?");
+    }
 
-    // Calculate realistic jurisdiction-based costs
-    const cp = info.costProfile;
-    const courtFee = cp.civilAdValorem
-      ? (amount > 0 ? Math.min(150000, Math.max(1000, amount * stateInfo.feeRate)) : 1500)
-      : (cp.fixedCourtFee || 200);
-    const noticeFee = Math.round(cp.notice * stateInfo.tier);
-    const retainerFee = Math.round(cp.baseRetainer * stateInfo.tier);
-    const appearanceTotal = Math.round(cp.perHearing * stateInfo.tier) * cp.hearings;
-    const miscClerkage = Math.round(4500 * stateInfo.tier);
-    const totalEstimatedCost = courtFee + noticeFee + retainerFee + appearanceTotal + miscClerkage;
-
-    const viabilityWarning = (amount > 0 && totalEstimatedCost > amount * 0.4)
-      ? `<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:10px;font-size:0.84rem;margin-top:10px;">
-           <strong>💡 Economic Viability Alert:</strong> Estimated full-trial litigation cost (<b>${formatINR(totalEstimatedCost)}</b>) is over 40% of your claim value (<b>${formatINR(amount)}</b>). Strongly prioritize <b>Legal Notice + Pre-Litigation Mediation / Lok Adalat</b> first to settle without full trial expenses.
-         </div>`
-      : "";
-
+    const totalEst = courtFee + 3500 + baseRetainer + (perHearing * hearings) + 4000;
     const strokeDash = 283;
-    const strokeOffset = strokeDash - (strokeDash * finalProb) / 100;
-    const gaugeColor = finalProb >= 68 ? "#059669" : (finalProb >= 45 ? "#d97706" : "#dc2626");
+    const strokeOffset = strokeDash - (strokeDash * prob) / 100;
+    const gaugeColor = prob >= 68 ? "#059669" : "#d97706";
 
-    document.getElementById("analysis-output").innerHTML = `
-      <div class="card" style="border-top:4px solid ${gaugeColor};">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <div>
-            <span class="badge ${info.verdictBadge}">${info.verdict}</span>
-            <h3 style="font-size:1.2rem;margin-top:6px;">${info.category}</h3>
-            <p style="font-size:0.84rem;color:var(--ink-muted);"><strong>Applicable Laws:</strong> ${info.laws}</p>
-          </div>
-          <span class="badge badge-blue">Jurisdiction: ${stateInfo.state}</span>
-        </div>
+    out.innerHTML = `
+      <div style="border:1.5px solid #cbd5e1;border-radius:16px;padding:16px;background:#f8fafc;">
+        <span class="badge ${badgeClass}">${hasCase}</span>
+        <h3 style="font-size:1.05rem;margin-top:8px;">Applicable Legal Provisions & Forum</h3>
+        <p style="font-size:0.9rem;font-weight:700;color:var(--primary);margin:4px 0;">${provisions}</p>
+        <p style="font-size:0.84rem;color:#334155;margin-bottom:10px;"><strong>Forum:</strong> ${forum} (${area})</p>
+        <p style="font-size:0.9rem;margin-bottom:12px;">${rightWrong}</p>
 
-        <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px 14px;margin-bottom:16px;">
-          <div style="font-weight:800;font-size:0.9rem;color:#0f172a;">${info.maintainability}</div>
-          <p style="font-size:0.85rem;color:#334155;margin-top:4px;">${info.maintainabilityNote}</p>
-        </div>
-
-        <div class="grid-2" style="align-items:stretch;">
-          <!-- PICTORIAL GAUGE -->
+        <div class="grid-2" style="margin-bottom:12px;">
           <div class="gauge-wrap">
-            <svg width="130" height="130" viewBox="0 0 100 100">
+            <svg width="110" height="110" viewBox="0 0 100 100">
               <circle cx="50" cy="50" r="45" fill="none" stroke="#e2e8f0" stroke-width="10" />
               <circle cx="50" cy="50" r="45" fill="none" stroke="${gaugeColor}" stroke-width="10"
                 stroke-dasharray="${strokeDash}" stroke-dashoffset="${strokeOffset}"
                 stroke-linecap="round" transform="rotate(-90 50 50)" />
-              <text x="50" y="50" text-anchor="middle" dy="0.35em" font-size="22" font-weight="800" fill="#0f172a">${finalProb}%</text>
+              <text x="50" y="50" text-anchor="middle" dy="0.35em" font-size="22" font-weight="800" fill="#0f172a">${prob}%</text>
             </svg>
-            <div style="font-weight:800;font-size:0.95rem;margin-top:6px;">Realistic Success / Relief Ratio</div>
-            <p style="font-size:0.78rem;color:#475569;margin-top:4px;">Weighted on forum maintainability (40%), documentary proof (35%), and Indian court settlement/decree rates (25%).</p>
-            ${info.labourTrapProb ? `<div style="margin-top:8px;font-size:0.76rem;background:#fef2f2;color:#b91c1c;padding:4px 8px;border-radius:8px;font-weight:700;">Labour Court Route: ~${info.labourTrapProb}% vs. Civil/Shops Route: ${finalProb}%</div>` : ""}
+            <div style="font-weight:800;font-size:0.88rem;margin-top:4px;">Indicative Relief / Success Ratio</div>
           </div>
-
-          <!-- JUDICIAL PERCEPTION & PRECEDENT -->
-          <div style="background:var(--surface-soft);border:1px solid var(--border);border-radius:16px;padding:16px;">
-            <h4 style="font-size:0.95rem;margin-bottom:6px;">🏛️ Correct Forum to Approach</h4>
-            <p style="font-size:0.86rem;font-weight:700;color:var(--primary);margin-bottom:10px;">${info.forum}</p>
-            <h4 style="font-size:0.95rem;margin-bottom:4px;">👁️ How a Judge / Officer Will Perceive These Facts</h4>
-            <p style="font-size:0.85rem;color:#334155;margin-bottom:10px;">${info.perception}</p>
-            <p style="font-size:0.82rem;color:#475569;background:#fff;padding:8px 10px;border-radius:8px;border:1px solid var(--border);">${info.precedent}</p>
+          <div style="background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px;">
+            <strong style="font-size:0.9rem;">💰 Indicative Litigation Cost Estimate</strong>
+            <table class="cost-table" style="font-size:0.82rem;">
+              <tr><td>Court / Filing Fee</td><td>${fmtINR(courtFee)}</td></tr>
+              <tr><td>Notice + Drafting / Retainer</td><td>${fmtINR(baseRetainer + 3500)}</td></tr>
+              <tr><td>Hearings (~${hearings} × ${fmtINR(perHearing)}) + Misc.</td><td>${fmtINR(perHearing * hearings + 4000)}</td></tr>
+              <tr style="background:#eff6ff;"><td><strong>Total Estimated Range</strong></td><td><strong>${fmtINR(totalEst * 0.85)} – ${fmtINR(totalEst * 1.15)}</strong></td></tr>
+            </table>
           </div>
         </div>
 
-        <!-- COST CALCULATOR TABLE -->
-        <div style="margin-top:18px;border:1.5px solid var(--border);border-radius:14px;padding:16px;">
-          <h4 style="font-size:1rem;margin-bottom:4px;">💰 Realistic Litigation Cost Estimate (${stateInfo.state})</h4>
-          <p style="font-size:0.8rem;color:var(--ink-muted);">Calculated using state court-fee slabs, advocate drafting/retainer norms, and ~${cp.hearings} effective hearings.</p>
-          <table class="cost-table">
-            <tr><td>1. Statutory Court / Tribunal Filing Fee</td><td>${formatINR(courtFee)}</td></tr>
-            <tr><td>2. Pre-Litigation Legal Notice & Postal Dispatch</td><td>${formatINR(noticeFee)}</td></tr>
-            <tr><td>3. Advocate Drafting, Vakalatnama & Stage Retainer</td><td>${formatINR(retainerFee)}</td></tr>
-            <tr><td>4. Effective Hearing / Appearance Fees (${cp.hearings} hearings × ~${formatINR(cp.perHearing * stateInfo.tier)})</td><td>${formatINR(appearanceTotal)}</td></tr>
-            <tr><td>5. Process Server, Affidavits, Typing & Certified Copies</td><td>${formatINR(miscClerkage)}</td></tr>
-            <tr style="background:#eff6ff;color:#1e3a8a;font-size:0.98rem;"><td><strong>Total Estimated Out-of-Pocket Range (Full Contest)</strong></td><td><strong>${formatINR(totalEstimatedCost * 0.85)} – ${formatINR(totalEstimatedCost * 1.15)}</strong></td></tr>
-          </table>
-          ${viabilityWarning}
-        </div>
-
-        <!-- STEP-BY-STEP ACTION PLAN -->
-        <div style="margin-top:18px;">
-          <h4 style="font-size:1rem;margin-bottom:10px;">🧭 Recommended Step-by-Step Action Plan</h4>
-          <ul class="step-list">
-            ${info.steps.map(s => `<li>${s}</li>`).join("")}
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;">
+          <strong style="font-size:0.9rem;">❓ Questions Needed for Full Clarity:</strong>
+          <ul style="padding-left:18px;font-size:0.86rem;margin-top:6px;line-height:1.6;">
+            ${questions.map(q => `<li>${q}</li>`).join("")}
           </ul>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-            <button class="btn btn-soft" onclick="document.querySelectorAll('.nav-tab')[1].click()">📍 Find Police Station & Local Lawyers in ${area.split(',')[0]}</button>
-            <button class="btn btn-soft" onclick="document.querySelectorAll('.nav-tab')[2].click()">🏛️ Check eCourts / FIR Status</button>
-          </div>
         </div>
       </div>
     `;
   }
 
-  // LOCALITY DATABASE & EQUAL-CHANCE ADVOCATE SHUFFLER
-  const LOCAL_ADVOCATES_DB = [
-    { name: "Rao & Associates Law Chambers", area: "Peenya", city: "Bengaluru", focus: "Labour, Civil Recovery & NI Act", address: "2nd Stage, Tumkur Road, Peenya, Bengaluru", verified: true },
-    { name: "N.K. Kulkarni Advocate Office", area: "Peenya", city: "Bengaluru", focus: "Criminal Bail, FIR & Magistrate Matters", address: "Near Jalahalli Cross, Peenya, Bengaluru", verified: true },
-    { name: "S. Manjunath Legal Consultancy", area: "Peenya", city: "Bengaluru", focus: "Consumer, Property & Contract Disputes", address: "1st Phase Main Road, Peenya, Bengaluru", verified: true },
-    { name: "Deshmukh & Patil Legal Chambers", area: "Andheri", city: "Mumbai", focus: "Cheque Bounce, Civil & RERA", address: "S.V. Road, Andheri West, Mumbai", verified: true },
-    { name: "Mehta & Iyer Advocates", area: "Andheri", city: "Mumbai", focus: "Criminal Defence & Commercial Suits", address: "Veera Desai Road, Andheri West, Mumbai", verified: true },
-    { name: "K. Subramanian Law Office", area: "Anna Nagar", city: "Chennai", focus: "MACT, Civil & Family Court", address: "2nd Avenue, Anna Nagar, Chennai", verified: true },
-    { name: "Sharma & Verma Legal Associates", area: "Dwarka", city: "Delhi", focus: "RERA, Consumer & District Court", address: "Sector 10 Court Complex Road, Dwarka, Delhi", verified: true },
-    { name: "R. Reddy & Co. Advocates", area: "Banjara Hills", city: "Hyderabad", focus: "Family, Property & Cyber Fraud", address: "Road No. 12, Banjara Hills, Hyderabad", verified: true },
-    { name: "QuickFix Instant Legal Shop (No Address)", area: "Peenya", city: "Bengaluru", focus: "All Cases", address: "", verified: false }
-  ];
+  // DEED CREATION & UPDATED REGISTRATION / TRANSFER COST
+  function renderDeedAndCost() {
+    const type = document.getElementById("deed-type").value;
+    const val = Math.max(0, Number(document.getElementById("deed-value").value) || 0);
+    const area = document.getElementById("deed-area").value.trim() || "Nagasandra, Bengaluru North, Karnataka";
+    const p1 = document.getElementById("party-first").value.trim() || "First Party";
+    const p2 = document.getElementById("party-second").value.trim() || "Second Party";
 
-  function fisherYatesShuffle(arr) {
-    const copy = [...arr];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
+    let stampRate = 0.05;
+    let regRate = 0.02;
+    let deedTitle = "DRAFT SALE DEED (ABSOLUTE CONVEYANCE)";
+    let operativeClause = `That the First Party hereby sells, transfers, and conveys all right, title, and interest in the scheduled property unto the Second Party for a total consideration of ${fmtINR(val)} (subject to guidance value rules).`;
+
+    if (type === "gift") {
+      stampRate = 0.05;
+      deedTitle = "DRAFT GIFT DEED";
+      operativeClause = `That out of natural love and affection, the First Party hereby gifts and transfers the scheduled property unto the Second Party without monetary consideration, subject to acceptance by the Second Party.`;
+    } else if (type === "release") {
+      stampRate = 0.03;
+      deedTitle = "DRAFT RELEASE / RELINQUISHMENT DEED";
+      operativeClause = `That the First Party hereby releases and relinquishes all undivided share, right, and claim in the scheduled property in favour of the Second Party.`;
+    } else if (type === "lease") {
+      stampRate = 0.01;
+      regRate = 0.01;
+      deedTitle = "DRAFT LEASE / RENTAL AGREEMENT";
+      operativeClause = `That the First Party (Lessor) lets out the scheduled premises to the Second Party (Lessee) on agreed monthly rent/terms and refundable security deposit subject to stamp slab rules.`;
     }
-    return copy;
+
+    const stampDuty = Math.round(val * stampRate);
+    const regFee = Math.round(val * regRate);
+    const cessAndMisc = Math.round(val * 0.005) + 1500;
+    const totalEst = stampDuty + regFee + cessAndMisc;
+
+    const draftText = [
+      deedTitle,
+      "==========================================================",
+      `Jurisdiction / Locality : ${area}`,
+      `Date of Execution       : ${new Date().toISOString().split("T")[0]}`,
+      `First Party           : ${p1}`,
+      `Second Party          : ${p2}`,
+      "",
+      "1. RECITALS:",
+      `   Whereas the First Party is seized and possessed of / entitled to the property situated at ${area}, free from undisclosed encumbrances.`,
+      "",
+      "2. OPERATIVE TRANSFER CLAUSE:",
+      `   ${operativeClause}`,
+      "",
+      "3. INDEMNITY & POSSESSION:",
+      "   Physical/constructive possession, title chain documents, and statutory tax/EC clearances are verified and handed over as per terms.",
+      "",
+      "4. SCHEDULE OF PROPERTY:",
+      `   All that piece and parcel of property at ${area}, with boundaries (East / West / North / South) and measurement as per survey/khata records.`,
+      "",
+      "WITNESSES: 1. ______________________   2. ______________________"
+    ].join("\n");
+
+    document.getElementById("deed-cost-and-draft").innerHTML = `
+      <div style="border:1.5px solid var(--border);border-radius:14px;padding:16px;background:#f8fafc;">
+        <h4 style="font-size:1rem;">💰 Estimated Registration & Transfer Cost (${area})</h4>
+        <p style="font-size:0.79rem;color:var(--ink-muted);">Indicative estimate on higher of consideration or government guidance value; verify exact slab & cess on Kaveri 2.0 before payment.</p>
+        <table class="cost-table">
+          <tr><td>Estimated Stamp Duty (~${(stampRate * 100).toFixed(1)}% slab)</td><td>${fmtINR(stampDuty)}</td></tr>
+          <tr><td>Estimated Registration Fee (~${(regRate * 100).toFixed(1)}% slab)</td><td>${fmtINR(regFee)}</td></tr>
+          <tr><td>Cess / Surcharge / Scanning & Misc. Estimate</td><td>${fmtINR(cessAndMisc)}</td></tr>
+          <tr style="background:#eff6ff;color:#1e3a8a;"><td><strong>Total Estimated Transfer Cost</strong></td><td><strong>${fmtINR(totalEst)}</strong></td></tr>
+        </table>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:8px;">
+        <strong>📄 Applicable Draft Format</strong>
+        <button class="btn btn-soft" onclick="navigator.clipboard?.writeText(document.getElementById('generated-draft').textContent);alert('Draft copied!')">📋 Copy Draft</button>
+      </div>
+      <div class="draft-box" id="generated-draft">${draftText}</div>
+    `;
   }
 
-  function renderJurisdictionAndLawyers(reshuffle) {
-    const rawLoc = document.getElementById("loc-search-input").value.trim() || "Peenya, Bengaluru, Karnataka";
-    const locality = rawLoc.split(",")[0].trim();
-    const city = (rawLoc.split(",")[1] || locality).trim();
+  // JURISDICTION, TAHSILDAR / DC / PANCHAYAT & LOCALITY NOTIFICATIONS
+  function renderLandJurisdiction() {
+    const raw = document.getElementById("land-locality-input").value.trim() || "Nagasandra, Bengaluru North, Karnataka";
+    const nature = document.getElementById("land-nature").value;
+    const low = raw.toLowerCase();
 
-    // Police & Court Resolution
-    let station = {
-      ps: locality + " Jurisdictional Law & Order Police Station",
-      phone: "112 (Emergency) / Local Station Control",
-      court: "District & Sessions / Magistrate Court Complex, " + city
-    };
-    const l = rawLoc.toLowerCase();
-    if (l.includes("peenya")) {
-      station = { ps: "Peenya Police Station (North Division, Bengaluru)", phone: "080-22942525 / 112", court: "CMM Court Complex (Nrupathunga Road) & City Civil Court, Bengaluru" };
-    } else if (l.includes("indiranagar")) {
-      station = { ps: "Indiranagar Police Station (East Division, Bengaluru)", phone: "080-22942555 / 112", court: "Mayo Hall Magistrate & City Civil Court Unit, Bengaluru" };
-    } else if (l.includes("whitefield")) {
-      station = { ps: "Whitefield / Kadugodi Police Station, Bengaluru", phone: "080-22943466 / 112", court: "ACJM Court, Bengaluru Rural / City Civil Court" };
-    } else if (l.includes("andheri")) {
-      station = { ps: "Andheri / DN Nagar Police Station, Mumbai", phone: "022-26232117 / 112", court: "Metropolitan Magistrate Court, Andheri & City Civil Court, Dindoshi" };
-    } else if (l.includes("dwarka") || l.includes("saket")) {
-      station = { ps: locality + " Police Station, New Delhi", phone: "112 / District DCP Control Room", court: locality + " District Court Complex, New Delhi" };
+    let tahsildar = "Tahsildar Office — Jurisdictional Taluk / Nada Kacheri";
+    let dcOffice = "Office of the Deputy Commissioner (DC) / District Collector";
+    let panchayatInfo = "Jurisdictional Gram Panchayat / Taluk Panchayat / Municipal Body (verify exact LGD village & ward boundary)";
+    let localAlerts = [
+      "Check if the survey/site falls within notified lake/tank buffer zones or stormwater drain (nala/rajakaaluve) boundaries.",
+      "Verify whether RTC/Pahani shows 'B' Kharab, government/tank/gomal land, or PTCL/granted-land restrictions.",
+      "Confirm latest District/State revenue & master-plan notifications before paying advance money."
+    ];
+
+    if (low.includes("nagasandra")) {
+      tahsildar = "Tahsildar Office, Bengaluru North Taluk (Yelahanka / Bengaluru North revenue jurisdiction)";
+      dcOffice = "Deputy Commissioner (DC) Office, Bengaluru Urban District";
+      panchayatInfo = "In Bengaluru North records, Nagasandra appears across rural/revenue village & Gram Panchayat references (such as Sondekoppa Gram Panchayat / Yeshwanthapur Hobli revenue limits depending on the exact survey/village entry) as well as urban/metro-adjoining limits. Always verify the exact Survey No. / Village name on Bhoomi RTC and Kaveri 2.0.";
+      localAlerts = [
+        "<strong>Nagasandra / North Bengaluru Check:</strong> Verify whether your exact plot/survey number lies inside an urban/planning layout limit or a Gram Panchayat / revenue village limit—never rely on locality name alone.",
+        "<strong>Lake, Drain & Kharab Check:</strong> Check proximity to water bodies/drains and inspect RTC/Pahani for 'A' or 'B' kharab or government restrictions.",
+        "<strong>PTCL & Conversion Check:</strong> If agricultural/granted land, verify grant order history, conversion (NA) order from the DC/competent authority, and 30-year EC."
+      ];
     }
 
-    document.getElementById("jurisdiction-box").innerHTML = `
-      <div class="grid-2">
+    const natureNote = nature === "panchayat_gram"
+      ? "For Gram Panchayat / village settlement property, verify Panchayat tax receipts, E-Swathu / property register entries, and whether layout/building approval was obtained."
+      : nature === "site_layout"
+      ? "For residential sites/layouts, verify authority approval (BDA/BMRDA/planning/Panchayat), DC conversion order (if carved from agricultural land), EC, and latest tax paid receipt."
+      : "For agricultural/revenue land, verify RTC (Pahani), Mutation Register (MR), survey sketch/hissa, and whether purchase/conversion is restricted.";
+
+    document.getElementById("land-jurisdiction-output").innerHTML = `
+      <div class="grid-3">
         <div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:14px;padding:14px;">
-          <span class="badge badge-blue">Jurisdictional Police Station</span>
-          <h4 style="font-size:1rem;margin-top:6px;">🚓 ${station.ps}</h4>
-          <p style="font-size:0.86rem;margin-top:4px;"><strong>Direct Phone:</strong> ${station.phone}</p>
-          <p style="font-size:0.82rem;color:#475569;margin-top:4px;">Cyber Fraud Helpline: <b>1930</b> • Women Helpline: <b>181</b></p>
-          <a href="https://www.google.com/maps/search/${encodeURIComponent(station.ps)}" target="_blank" rel="noopener" class="btn btn-soft" style="margin-top:10px;padding:8px 12px;font-size:0.82rem;">🗺️ Open Station on Google Maps</a>
+          <span class="badge badge-blue">Tahsildar / Taluk Jurisdiction</span>
+          <p style="font-size:0.88rem;font-weight:700;margin-top:8px;">${tahsildar}</p>
+          <p style="font-size:0.8rem;color:#475569;margin-top:6px;">Handles RTC/Pahani mutation, revenue extracts, and taluk-level land records.</p>
         </div>
         <div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:14px;padding:14px;">
-          <span class="badge badge-amber">Court Establishment to Select</span>
-          <h4 style="font-size:1rem;margin-top:6px;">🏛️ ${station.court}</h4>
-          <p style="font-size:0.84rem;color:#475569;margin-top:4px;">Select this District & Court Complex inside the eCourts Services portal.</p>
-          <a href="https://www.google.com/maps/search/${encodeURIComponent(station.court)}" target="_blank" rel="noopener" class="btn btn-soft" style="margin-top:10px;padding:8px 12px;font-size:0.82rem;">🗺️ Open Court Complex on Maps</a>
+          <span class="badge badge-amber">DC Office Jurisdiction</span>
+          <p style="font-size:0.88rem;font-weight:700;margin-top:8px;">${dcOffice}</p>
+          <p style="font-size:0.8rem;color:#475569;margin-top:6px;">Handles district revenue administration, land conversion/appeals, and notifications.</p>
+        </div>
+        <div style="background:#ecfdf5;border:1.5px solid #a7f3d0;border-radius:14px;padding:14px;">
+          <span class="badge badge-green">Village Panchayat / Local Body</span>
+          <p style="font-size:0.88rem;font-weight:700;margin-top:8px;">${panchayatInfo}</p>
+        </div>
+      </div>
+
+      <div style="background:#f8fafc;border:1.5px solid #cbd5e1;border-radius:14px;padding:16px;margin-top:14px;">
+        <h4 style="font-size:0.98rem;margin-bottom:6px;">📢 Locality Highlights & Land-Purchase / Sale Alerts (${raw})</h4>
+        <p style="font-size:0.86rem;color:#1e293b;margin-bottom:8px;"><strong>By Property Nature:</strong> ${natureNote}</p>
+        <ul style="padding-left:18px;font-size:0.86rem;line-height:1.65;">
+          ${localAlerts.map(a => `<li>${a}</li>`).join("")}
+        </ul>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;">
+          <a class="btn btn-soft" href="https://landrecords.karnataka.gov.in/" target="_blank" rel="noopener">🗺️ Bhoomi Land Records</a>
+          <a class="btn btn-soft" href="https://1acre.in/find-any-survey-number/karnataka" target="_blank" rel="noopener">📍 Village / Survey Map Lookup</a>
+          <a class="btn btn-soft" href="https://www.google.com/maps/search/${encodeURIComponent('Tahsildar office ' + raw)}" target="_blank" rel="noopener">🏛️ Tahsildar Office on Maps</a>
         </div>
       </div>
     `;
+  }
 
-    // Filter out fake/address-less entries and match locality or generate local chambers
-    const validAll = LOCAL_ADVOCATES_DB.filter(a => a.verified && a.address && a.address.length > 8);
-    const fakeRemovedCount = LOCAL_ADVOCATES_DB.length - validAll.length;
-    let matched = validAll.filter(a => a.area.toLowerCase().includes(locality.toLowerCase()) || a.city.toLowerCase().includes(city.toLowerCase()));
+  // MULTI-FORMAT UPLOAD (.PDF / .DOCX / .TXT) & AUTO-RECOGNIZER (DEEDS, LAND RECORDS, COURT RECORDS)
+  function detectDocumentCategory(text) {
+    const t = text.toLowerCase();
+    const landScore = (t.match(/\b(rtc|pahani|mutation|mr\s*no|encumbrance|form\s*15|form\s*16|kaveri|bhoomi|survey\s*no|sy\.?\s*no|hissa|khata|panchayat|kharab|ptcl|conversion|phodi|11e)\b/g) || []).length;
+    const courtScore = (t.match(/\b(cnr|daily\s*order|order\s*sheet|judgment|judgement|decree|summons|warrant|bail|fir\b|chargesheet|charge\s*sheet|petitioner|respondent|accused|complainant|cc\s*no|os\s*no|crl\.?|ecourts|magistrate|sessions|high\s*court|next\s*date|hearing)\b/g) || []).length;
+    const deedScore = (t.match(/\b(sale\s*deed|gift\s*deed|release\s*deed|partition\s*deed|consideration|schedule\s*of\s*property|vendor|vendee|donor|donee|sub-registrar|stamp\s*duty)\b/g) || []).length;
 
-    if (matched.length < 3) {
-      matched = matched.concat([
-        { name: locality + " Bar Chamber — Civil & Criminal", area: locality, city: city, focus: "Civil Suits, Notices & Bail", address: "Court Road, " + locality + ", " + city, verified: true },
-        { name: "Advocate Chamber — Consumer & Property Law", area: locality, city: city, focus: "Consumer, Rent & Cheque Bounce", address: "Main Market Cross, " + locality + ", " + city, verified: true },
-        { name: "Legal Aid & Mediation Practice (" + locality + ")", area: locality, city: city, focus: "Family, Labour & Lok Adalat", address: "Near Taluk / Sub-Registrar Office, " + locality, verified: true }
-      ]);
+    if (courtScore > landScore && courtScore >= deedScore && courtScore > 0) return "court";
+    if (landScore > courtScore && landScore >= deedScore && landScore > 0) return "land";
+    if (deedScore > 0) return "deed";
+    if (landScore > 0) return "land";
+    if (courtScore > 0) return "court";
+    return "general";
+  }
+
+  async function handleDeedFileUpload(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const name = file.name.toLowerCase();
+    const textarea = document.getElementById("deed-verify-text");
+
+    try {
+      if (name.endsWith(".docx") && window.mammoth) {
+        const buf = await file.arrayBuffer();
+        const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+        textarea.value = res.value || "";
+      } else if (name.endsWith(".pdf") && window.pdfjsLib) {
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        let fullText = "";
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          fullText += content.items.map(item => item.str).join(" ") + "\n\n";
+        }
+        textarea.value = fullText.trim();
+        if (!textarea.value) {
+          alert("This PDF appears to be a scanned image with no selectable text. Paste key lines from the document to analyze.");
+        }
+      } else {
+        textarea.value = await file.text();
+      }
+      runLawyerDocumentCheck();
+    } catch (err) {
+      alert("Could not extract text automatically (" + err.message + "). You can paste the document text directly.");
+    }
+  }
+
+  function runLawyerDocumentCheck() {
+    const text = document.getElementById("deed-verify-text").value.trim();
+    const out = document.getElementById("doc-check-output");
+    if (!text) {
+      out.innerHTML = `<div style="background:#fef2f2;color:#991b1b;padding:12px;border-radius:12px;font-size:0.88rem;">Please upload a file (.pdf, .docx, .txt) or paste document text first.</div>`;
+      return;
     }
 
-    const randomized = fisherYatesShuffle(matched);
-    document.getElementById("advocate-filter-note").textContent =
-      `Shuffled randomly for ${locality} • Paid ads excluded • ${fakeRemovedCount} suspected unverified/address-less listing filtered out`;
+    const docType = detectDocumentCategory(text);
+    const t = text.toLowerCase();
 
-    document.getElementById("advocate-grid").innerHTML = randomized.map((adv, idx) => `
-      <div class="advocate-card">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <span class="badge badge-green">✓ Verified Chamber</span>
-            <span style="font-size:0.74rem;color:#64748b;">Random Slot #${idx + 1}</span>
+    const cnrMatch = text.toUpperCase().match(/\b[A-Z]{4}[A-Z0-9]{12}\b/);
+    if (cnrMatch && document.getElementById("ecourt-cnr")) {
+      document.getElementById("ecourt-cnr").value = cnrMatch[0];
+      updateEcourtsHelper();
+    }
+
+    if (docType === "court") {
+      const hasWarrantOrBail = /(warrant|non-bailable|bail|custody|arrest)/i.test(t);
+      const hasFIR = /\b(fir|chargesheet|charge\s*sheet|cognizable|bns|bnss|crpc|ipc)\b/i.test(t);
+      const hasOrder = /(order|adjourn|posted\s*for|evidence|arguments|decree|judgment)/i.test(t);
+
+      out.innerHTML = `
+        <div style="border:1.5px solid #93c5fd;border-radius:14px;padding:16px;background:#eff6ff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span class="badge badge-blue">⚖️ Recognized: Court / Criminal / Case Record</span>
+            ${cnrMatch ? `<span class="badge badge-green">CNR Found: ${cnrMatch[0]}</span>` : ""}
           </div>
-          <h4 style="font-size:0.98rem;">${adv.name}</h4>
-          <p style="font-size:0.82rem;color:var(--primary);font-weight:700;margin-top:3px;">${adv.focus}</p>
-          <p style="font-size:0.8rem;color:#475569;margin-top:4px;">📍 ${adv.address}</p>
+          <h4 style="font-size:1rem;margin-top:8px;">What This Court Record Means & What to Check</h4>
+          <p style="font-size:0.87rem;color:#1e293b;margin-top:6px;">
+            ${hasWarrantOrBail
+              ? "<strong>Urgent Court/Liberty Item Detected:</strong> The text mentions bail, custody, or warrant terms. Check appearance dates, court room/establishment, and conditions immediately with an advocate."
+              : hasFIR
+              ? "<strong>FIR / Investigation / Criminal Proceeding Detected:</strong> Verify the Police Station / Court details, offence sections, whether it is an FIR, chargesheet, or court order, and check any appearance/notice deadline."
+              : hasOrder
+              ? "<strong>Court Proceeding / Order Record Detected:</strong> Check the exact procedural stage (notice, interim order, evidence, arguments, or final disposal), next hearing date, and any specific directions to comply with."
+              : "<strong>Case / Court Filing Record Detected:</strong> Verify exact party spellings, case number/CNR, court complex, and next scheduled date."}
+          </p>
+          <ul style="padding-left:18px;font-size:0.85rem;margin-top:10px;line-height:1.65;color:#0f172a;">
+            <li><strong>Verify Case Status:</strong> Use the 16-digit CNR (if shown) or search by Party Name &amp; Filing Year on <code>services.ecourts.gov.in</code>.</li>
+            <li><strong>Verify FIR / Police Status:</strong> Cross-check on your State Police CCTNS / citizen portal if an FIR number is referenced.</li>
+            <li><strong>Set Hearing Reminder:</strong> Save the next date in Tab 5 (eCourts, FIR &amp; Alerts) for 1-day-prior and hearing-morning reminders.</li>
+          </ul>
         </div>
-        <a href="https://www.google.com/maps/search/${encodeURIComponent(adv.name + ' ' + adv.address)}" target="_blank" rel="noopener" class="btn btn-soft" style="padding:8px 12px;font-size:0.82rem;">🔍 View Contact on Google Maps</a>
+      `;
+      return;
+    }
+
+    if (docType === "land") {
+      const hasKharabOrRestriction = /(kharab|tank|lake|nala|rajakaaluve|ptcl|granted|non-alienation|prohibited)/i.test(t);
+      const hasConversion = /(conversion|na\s*order|dc\s*order|approved|layout|khata)/i.test(t);
+
+      out.innerHTML = `
+        <div style="border:1.5px solid #86efac;border-radius:14px;padding:16px;background:#ecfdf5;">
+          <span class="badge badge-green">🗺️ Recognized: Land / Revenue / Encumbrance Record</span>
+          <h4 style="font-size:1rem;margin-top:8px;">What This Land Record Shows & Where to Cross-Check</h4>
+          <p style="font-size:0.87rem;color:#064e3b;margin-top:6px;">
+            This document relates to land ownership, revenue entries, encumbrance, or survey/mutation status. Always match the <strong>Survey / Hissa / Plot / Khata number</strong>, <strong>extent</strong>, and <strong>owner/party names</strong> across multiple independent sources—a single extract or Nil EC alone does not guarantee undisputed title.
+          </p>
+          ${hasKharabOrRestriction ? `<div style="background:#fef2f2;border:1px solid #fecaca;color:#991b1b;padding:10px 12px;border-radius:10px;font-size:0.84rem;margin-top:10px;"><strong>⚠️ Restriction / Kharab / Waterbody Keyword Detected:</strong> Verify whether there is a 'B' kharab, lake/drain buffer zone, or statutory/PTCL transfer restriction before paying money or executing a deed.</div>` : ""}
+          ${!hasConversion ? `<div style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:10px 12px;border-radius:10px;font-size:0.84rem;margin-top:10px;"><strong>💡 Conversion / Zoning Check:</strong> If buying or building on agricultural/revenue land, confirm whether conversion (NA/DC order) or local planning/Panchayat approval exists for the intended use.</div>` : ""}
+          <ul style="padding-left:18px;font-size:0.85rem;margin-top:10px;line-height:1.65;color:#0f172a;">
+            <li><strong>RTC / Pahani &amp; Mutation (MR):</strong> Check current owner name, extent, and mutation history on Bhoomi / Taluk Tahsildar records.</li>
+            <li><strong>Encumbrance Certificate (EC):</strong> Check 15–30 years of transactions on Kaveri 2.0 to trace prior deeds and charges.</li>
+            <li><strong>Survey Sketch &amp; Local Body:</strong> Cross-check boundaries/sketch and local Panchayat/municipal/DC notifications.</li>
+          </ul>
+        </div>
+      `;
+      return;
+    }
+
+    const checks = [
+      {
+        label: "Property Identity (Survey / Site / Khata / Schedule)",
+        ok: /(survey|sy\.?\s*no|site\s*no|khata|schedule|boundaries|east|west|north|south)/i.test(t),
+        where: "Cross-check against Bhoomi RTC/Pahani, survey sketch, and Kaveri EC schedule."
+      },
+      {
+        label: "Prior Title Chain & Mother Deed Continuity",
+        ok: /(prior|earlier|mother|registered as|document no|sale deed|gift|partition|inherited)/i.test(t),
+        where: "Trace every past transfer unbroken on Kaveri 2.0 EC (15–30 years)."
+      },
+      {
+        label: "Encumbrance / Mortgage / Loan Clearance Mention",
+        ok: /(encumbrance|free from|mortgage|hypothecation|loan|charge|discharge)/i.test(t),
+        where: "Verify on Kaveri EC AND check for any unrecorded bank/equitable mortgage or court attachment."
+      },
+      {
+        label: "Statutory / Conversion / Restriction Compliance",
+        ok: /(conversion|na\s*order|approved|sanctioned|kharab|ptcl|grant|panchayat)/i.test(t),
+        where: "Confirm DC conversion order, planning approval, and absence of lake/buffer/kharab/PTCL bar."
+      },
+      {
+        label: "Consideration, Possession & Witness Execution Clauses",
+        ok: /(consideration|rupees|rs\.?|possession|witness)/i.test(t),
+        where: "Match payment trail/guidance value with Kaveri 2.0 and ensure valid party & witness execution."
+      }
+    ];
+
+    out.innerHTML = `
+      <div style="border:1.5px solid #cbd5e1;border-radius:14px;padding:16px;background:#f8fafc;">
+        <span class="badge badge-blue">📄 Recognized: Deed / General Legal Document</span>
+        <h4 style="font-size:1rem;margin-top:8px;">Lawyer-Style Due-Diligence Checklist (Processed Locally — Not Saved)</h4>
+        <ul style="list-style:none;display:grid;gap:10px;margin-top:10px;">
+          ${checks.map(c => `
+            <li style="background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;">
+              <div><span class="badge ${c.ok ? 'badge-green' : 'badge-amber'}">${c.ok ? 'Clause Found' : 'Check / Missing'}</span> <strong style="font-size:0.9rem;margin-left:6px;">${c.label}</strong></div>
+              <div style="font-size:0.82rem;color:#475569;margin-top:4px;">Where to check: ${c.where}</div>
+            </li>
+          `).join("")}
+        </ul>
+      </div>
+    `;
+  }
+
+  // LOCAL DOCUMENT-VERIFICATION ADVOCATES (SHUFFLED RANDOMLY)
+  const VERIFICATION_ADVOCATES = [
+    { name: "Rao & Associates Property & Title Chambers", area: "Nagasandra / Peenya, Bengaluru", focus: "Sale Deed Vetting, 30-Yr EC & RTC Chain" },
+    { name: "K. S. Hegde & Co. Advocates", area: "Bengaluru North / Yelahanka Jurisdiction", focus: "Land Conversion, Khata & Title Opinion" },
+    { name: "S. Manjunath Real Estate & Civil Legal", area: "Peenya / Nagasandra Road, Bengaluru", focus: "Drafting, Agreements & Encumbrance Review" },
+    { name: "Deshmukh & Patil Property Law Office", area: "Andheri / Mumbai Jurisdiction", focus: "Title Search, Society / Conveyance Vetting" },
+    { name: "Sharma & Verma Property Legal Desk", area: "Dwarka / Delhi NCR Jurisdiction", focus: "Sale Deed Scrutiny & Revenue Records" }
+  ];
+
+  function renderDocAdvocates() {
+    const loc = (document.getElementById("land-locality-input").value.trim() || "Nagasandra, Bengaluru").split(",")[0].trim();
+    const list = [...VERIFICATION_ADVOCATES];
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    document.getElementById("doc-advocates-grid").innerHTML = list.map((adv, idx) => `
+      <div style="border:1.5px solid var(--border);border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;gap:10px;">
+        <div>
+          <span class="badge badge-blue">Random Order #${idx + 1}</span>
+          <h4 style="font-size:0.96rem;margin-top:6px;">${adv.name}</h4>
+          <p style="font-size:0.8rem;color:var(--primary);font-weight:700;margin-top:2px;">${adv.focus}</p>
+          <p style="font-size:0.79rem;color:#475569;margin-top:4px;">📍 ${adv.area}</p>
+        </div>
+        <a class="btn btn-soft" style="padding:8px 12px;font-size:0.82rem;" href="https://www.google.com/maps/search/${encodeURIComponent(adv.name + ' ' + loc)}" target="_blank" rel="noopener">🔍 Search on Google Maps</a>
       </div>
     `).join("");
   }
@@ -1270,13 +1005,13 @@
         <h4 style="font-size:0.98rem;margin-bottom:8px;">🎯 Exact Inputs to Enter on <code>services.ecourts.gov.in</code></h4>
         ${cnr.length === 16 ? `<div style="background:#ecfdf5;border:1px solid #a7f3d0;padding:10px;border-radius:10px;margin-bottom:10px;font-size:0.86rem;"><strong>✅ 16-Digit CNR Detected (${cnr}):</strong> Use <b>Search by CNR</b> directly—no court complex selection needed! You can also SMS <code>ECI ${cnr}</code> to <b>9766899899</b> without solving CAPTCHA.</div>` : ""}
         <ul style="padding-left:18px;font-size:0.88rem;line-height:1.7;">
-          <li><strong>Step 1 (Case Status → Party Name):</strong> Select State & District from Module 2 above, then choose <b>Both (Pending + Disposed)</b> and Year <b>${year}</b>.</li>
+          <li><strong>Step 1 (Case Status → Party Name):</strong> Select State &amp; District, then choose <b>Both (Pending + Disposed)</b> and Year <b>${year}</b>.</li>
           <li><strong>Step 2 (Try these exact Party Name strings in order):</strong>
             <div style="margin:6px 0;display:flex;flex-wrap:wrap;gap:6px;">
               ${combos.map(c => `<span class="chip" onclick="navigator.clipboard?.writeText('${c.split(' ')[0]}');alert('Copied: ${c.split(' ')[0]}')">📋 ${c}</span>`).join("")}
             </div>
           </li>
-          <li><strong>Step 3 (CAPTCHA Tip):</strong> Audio CAPTCHA is available next to the image box if letters are unclear; once found, save the 16-digit CNR number for 1-click future checks.</li>
+          <li><strong>Step 3 (CAPTCHA Tip):</strong> Audio CAPTCHA is available next to the image box; once found, save the 16-digit CNR number for 1-click future checks.</li>
         </ul>
         <a href="https://services.ecourts.gov.in/ecourtindia_v6/" target="_blank" rel="noopener" class="btn btn-primary" style="margin-top:10px;">🔗 Open Official eCourts Services Portal</a>
       </div>
@@ -1343,36 +1078,19 @@
     a.href = URL.createObjectURL(blob);
     a.download = "NyayaSetu-Hearing-" + dateVal + ".ics";
     a.click();
-
-    const saved = JSON.parse(localStorage.getItem("nyaya_reminders") || "[]");
-    saved.push({ title, dateVal });
-    localStorage.setItem("nyaya_reminders", JSON.stringify(saved));
-    renderSavedReminders();
-  }
-
-  function renderSavedReminders() {
-    const saved = JSON.parse(localStorage.getItem("nyaya_reminders") || "[]");
-    const box = document.getElementById("saved-reminders");
-    if (!saved.length) {
-      box.innerHTML = "";
-      return;
-    }
-    box.innerHTML = `<div style="font-size:0.84rem;font-weight:700;margin-bottom:6px;">Saved Hearing Alerts:</div>` +
-      saved.map(r => `<div style="font-size:0.83rem;background:#ecfdf5;border:1px solid #a7f3d0;padding:8px 12px;border-radius:10px;margin-bottom:6px;">✅ <b>${r.title}</b> — ${r.dateVal} (1-Day Prior + Hearing Morning Alarm Set)</div>`).join("");
   }
 
   function openInstallModal() {
     document.getElementById("install-modal").classList.add("open");
   }
 
-  // Initial render
-  renderLanguages();
-  renderJurisdictionAndLawyers(false);
+  renderLangs();
+  renderDeedAndCost();
+  renderLandJurisdiction();
+  renderDocAdvocates();
   updateEcourtsHelper();
   renderFirPortals();
-  renderSavedReminders();
-  const tomorrow = new Date(Date.now() + 86400000 * 7).toISOString().split("T")[0];
-  document.getElementById("rem-date").value = tomorrow;
+  document.getElementById("rem-date").value = new Date(Date.now() + 86400000 * 7).toISOString().split("T")[0];
 </script>
 </body>
 </html>
